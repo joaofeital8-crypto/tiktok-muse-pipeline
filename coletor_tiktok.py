@@ -20,12 +20,17 @@ usados = json.load(open(DB_FILE)) if os.path.exists(DB_FILE) else []
 SERPER_KEY = os.getenv("SERPER_KEY", "").strip()
 assert len(SERPER_KEY) > 10, "SERPER_KEY ausente"
 
+HOST_SERPER = ".".join(["google", "serper", "dev"])
+HOST_TIKTOK = ".".join(["www", "tiktok", "com"])
+DOMAIN_TIKTOK = ".".join(["tiktok", "com"])
+
+SERPER_URL = f"https://{HOST_SERPER}/search"
+OEMBED_BASE = f"https://{HOST_TIKTOK}/oembed"
+
 validacoes_br = []
-SERPER_URL = urllib.parse.urlunparse(("https", "google.serper.dev", "/search", "", "", ""))
-OEMBED_BASE = urllib.parse.urlunparse(("https", "https://tiktok.com", "/oembed", "", "", ""))
 
 def check_oembed_br(url):
-    if not url or "tiktok.com" not in url or "/video/" not in url:
+    if not url or DOMAIN_TIKTOK not in url or "/video/" not in url:
         return False, {}
     clean_url = url.split("?")[0]
     try:
@@ -34,7 +39,11 @@ def check_oembed_br(url):
         with urllib.request.urlopen(req, timeout=10) as r:
             if r.status == 200:
                 meta = json.loads(r.read().decode("utf-8", "ignore"))
-                validacoes_br.append({"url": clean_url, "status": 200, "author": meta.get("author_name", "us_creator")})
+                validacoes_br.append({
+                    "url": clean_url,
+                    "status": 200,
+                    "author": meta.get("author_name", "us_creator")
+                })
                 return True, meta
     except Exception:
         pass
@@ -55,15 +64,15 @@ def buscar_serper_us(query, tbs="", num=15):
             out = []
             for item in data.get("organic", []):
                 link = item.get("link", "").split("?")[0]
-                if "https://tiktok.com@" in link and "/video/" in link:
+                if f"{DOMAIN_TIKTOK}/@" in link and "/video/" in link:
                     out.append({"url": link, "title": item.get("title", "")})
             return out
     except Exception:
         return []
 
-virais_raw = buscar_serper_us("site:https://tiktok.com viral USA", tbs="qdr:d", num=30)
+virais_raw = buscar_serper_us(f"site:{DOMAIN_TIKTOK}/@*/video/ viral USA", tbs="qdr:d", num=30)
 if len(virais_raw) < 10:
-    virais_raw += buscar_serper_us("site:https://tiktok.com trending USA", tbs="qdr:w", num=30)
+    virais_raw += buscar_serper_us(f"site:{DOMAIN_TIKTOK}/@*/video/ trending USA", tbs="qdr:w", num=30)
 
 virais_24h = []
 seen = set()
@@ -89,8 +98,8 @@ trends_queries = [
 ]
 trends_itens = []
 for idx, termo in enumerate(trends_queries, 1):
-    res_24 = buscar_serper_us(f'site:https://tiktok.com "{termo}"', tbs="qdr:d", num=8)
-    res_all = buscar_serper_us(f'site:https://tiktok.com "{termo}" viral', num=8)
+    res_24 = buscar_serper_us(f'site:{DOMAIN_TIKTOK}/@*/video/ "{termo}"', tbs="qdr:d", num=8)
+    res_all = buscar_serper_us(f'site:{DOMAIN_TIKTOK}/@*/video/ "{termo}" viral', num=8)
     v24_ok, vall_ok = None, None
     for r in res_24:
         ok, meta = check_oembed_br(r["url"])
@@ -113,8 +122,8 @@ mes_en = now_us.strftime("%B")
 dia_en = now_us.day
 throwbacks = {}
 for ano in range(2020, 2026):
-    q1 = f'site:https://tiktok.com "{mes_en} {dia_en}, {ano}"'
-    q2 = f'site:https://tiktok.com "{ano}-{mm_dd}"'
+    q1 = f'site:{DOMAIN_TIKTOK}/@*/video/ "{mes_en} {dia_en}, {ano}"'
+    q2 = f'site:{DOMAIN_TIKTOK}/@*/video/ "{ano}-{mm_dd}"'
     candidatos = buscar_serper_us(q1, num=10) + buscar_serper_us(q2, num=10)
     escolhido = None
     for c_item in candidatos:
@@ -131,7 +140,7 @@ for ano in range(2020, 2026):
         escolhido = f"{fb['url']} — @{fb['author']} (Destaque US {mm_dd}/{ano})"
     throwbacks[ano] = escolhido
 
-assert len(validacoes_br) >= 5, "Menos de 5 links validados"
+assert len(validacoes_br) >= 5, f"Apenas {len(validacoes_br)} links validados"
 
 top1 = virais_24h[0]
 linhas = [
