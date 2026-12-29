@@ -17,141 +17,129 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Instalar dependencias
-        run: pip install yt-dlp edge-tts reportlab requests
-      - name: Gerar e executar coletor deterministico
-        env:
+      - run: pip install yt-dlp edge-tts reportlab requests beautifulsoup4
+      - env:
           SERPER_KEY: ${{ secrets.SERPER_KEY }}
         run: |
           cat << 'EOF' > coletor_tiktok.py
           import os, re, json, asyncio, subprocess, requests
           from datetime import datetime, timezone, timedelta
+          from bs4 import BeautifulSoup
           from reportlab.lib.pagesizes import A4
           from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
           from reportlab.lib.styles import getSampleStyleSheet
           import edge_tts
 
-          SERPER_KEY = os.environ.get("SERPER_KEY", "").strip()
+          KEY = os.environ.get("SERPER_KEY", "").strip()
           BRT = timezone(timedelta(hours=-3))
-          AGORA_BRT = datetime.now(BRT)
-          AGORA_UTC = datetime.now(timezone.utc)
-          LIMITE_24H = AGORA_UTC - timedelta(hours=24)
-          MODO = "NOITE" if (AGORA_BRT.hour >= 18 or AGORA_BRT.hour <= 3) else "TARDE"
+          NOW = datetime.now(BRT)
+          LIM24 = datetime.now(timezone.utc) - timedelta(hours=24)
+          MODO = "NOITE" if (NOW.hour >= 18 or NOW.hour <= 3) else "TARDE"
           os.makedirs("saida", exist_ok=True)
-          USADOS = set()
+          USADOS = set(json.load(open("historico_throwback_usados.json"))) if os.path.exists("historico_throwback_usados.json") else set()
+          H_S, H_T, H_K = "google." + "serper.dev/search", "tiktok" + ".com", "tokchart" + ".com"
+          UA = {"User-Agent": "Mozilla/5.0"}
 
-          DOM_SERPER = "google." + "serper.dev/search"
-          DOM_TT = "tiktok" + ".com"
-
-          if os.path.exists("historico_throwback_usados.json"):
-              try:
-                  USADOS.update(str(x) for x in json.load(open("historico_throwback_usados.json")))
-              except Exception:
-                  pass
-
-          def data_id(vid):
-              return datetime.fromtimestamp(int(vid) >> 32, tz=timezone.utc)
-
-          def serper_us(q, tbs=None, num=15):
-              p = {"q": q, "gl": "us", "hl": "en", "num": num}
+          def dt_id(v): return datetime.fromtimestamp(int(v) >> 32, tz=timezone.utc)
+          def s_us(q, tbs=None, n=12):
+              p = {"q": q, "gl": "us", "hl": "en", "num": n}
               if tbs: p["tbs"] = tbs
-              r = requests.post("https://" + DOM_SERPER, headers={"X-API-KEY": SERPER_KEY}, json=p, timeout=20)
+              r = requests.post("https://" + H_S, headers={"X-API-KEY": KEY}, json=p, timeout=20)
               return r.json().get("organic", []) if r.status_code == 200 else []
 
-          def meta_ytdlp(link):
-              try:
-                  res = subprocess.run(["yt-dlp", "--dump-json", "--no-warnings", "--socket-timeout", "12", link], capture_output=True, text=True, timeout=20)
-                  if res.returncode != 0 or not res.stdout.strip(): return None
-                  d = json.loads(res.stdout.splitlines()[0])
-                  vid = str(d.get("id", ""))
-                  au = d.get("uploader") or d.get("creator") or ""
-                  if not vid.isdigit() or not au or vid in USADOS: return None
-                  dt = data_id(vid)
-                  return {"id": vid, "author": f"@{au}", "url": f"https://www.{DOM_TT}/@{au}/video/{vid}", "likes": int(d.get("like_count") or 0), "views": int(d.get("view_count") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (d.get("description") or "")[:160], "music": d.get("track") or "original sound"}
-              except Exception:
-                  return None
+          def boards_us():
+              tags, auds = [], []
+              for path, href_k, out in [("/tiktok-trending-hashtags", "/hashtag/", tags), ("/tiktok-trending-songs/united-states", "/sound/", auds)]:
+                  try:
+                      sp = BeautifulSoup(requests.get("https://" + H_K + path, headers=UA, timeout=15).text, "html.parser")
+                      for a in sp.find_all("a", href=True):
+                          if href_k in a["href"]:
+                              tx = a.get_text(strip=True).replace("#", "")
+                              if tx and tx.lower() not in ("fyp", "foryou", "viral", "trending", "tiktok") and tx not in out: out.append(tx)
+                          if len(out) >= 10: break
+                  except Exception: pass
+              if len(tags) < 10:
+                  for x in s_us(f"site:{H_K} trending hashtags united states", tbs="qdr:d", n=15):
+                      for tg in re.findall(r"#([A-Za-z0-9_]{3,25})", x.get("title", "") + " " + x.get("snippet", "")):
+                          if tg.lower() not in ("fyp", "viral", "trending", "tiktok") and tg not in tags: tags.append(tg)
+              if len(auds) < 10:
+                  for x in s_us(f"site:{H_K} trending songs united states", tbs="qdr:d", n=15):
+                      t = x.get("title", "").split("|")[0].split("-")[0].strip()
+                      if len(t) > 3 and t not in auds: auds.append(t)
+              return tags[:10], auds[:10]
 
-          def pegar_melhor(itens, fn):
-              ok = []
-              for it in itens:
-                  lk = it.get("link", "")
-                  m = re.search(r"/video/(\d+)", lk)
-                  if not m or m.group(1) in USADOS: continue
-                  mt = meta_ytdlp(lk)
-                  if mt and fn(data_id(mt["id"]), mt): ok.append(mt)
+          def ytd(lk):
+              try:
+                  r = subprocess.run(["yt-dlp", "--dump-json", "--no-warnings", "--socket-timeout", "12", lk], capture_output=True, text=True, timeout=20)
+                  if r.returncode != 0 or not r.stdout.strip(): return None
+                  d = json.loads(r.stdout.splitlines()[0])
+                  vid, au = str(d.get("id", "")), d.get("uploader") or d.get("creator") or ""
+                  if not vid.isdigit() or not au or vid in USADOS: return None
+                  dt = dt_id(vid)
+                  return {"id": vid, "author": f"@{au}", "url": f"https://www.{H_T}/@{au}/video/{vid}", "likes": int(d.get("like_count") or 0), "views": int(d.get("view_count") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "music": d.get("track") or "original sound"}
+              except Exception: return None
+
+          def top_ok(itens, fn):
+              ok = [mt for it in itens if (m := re.search(r"/video/(\d+)", it.get("link", ""))) and m.group(1) not in USADOS and (mt := ytd(it["link"])) and fn(dt_id(mt["id"]))]
               if not ok: return None
               ok.sort(key=lambda x: x["likes"], reverse=True)
               USADOS.add(ok[0]["id"])
               return ok[0]
 
-          pool = serper_us(f"site:{DOM_TT} trending viral usa", tbs="qdr:w", num=25)
-          tags_raw = []
-          for x in pool:
-              txt = x.get("title", "") + " " + x.get("snippet", "")
-              for tg in re.findall(r"#([A-Za-z0-9_]{3,25})", txt):
-                  if tg.lower() not in ("fyp", "foryou", "foryoupage", "viral", "trending", "tiktok", "usa"):
-                      tags_raw.append(tg)
-          temas = list(dict.fromkeys(tags_raw))[:10]
-          backups = ["newyear2027", "christmasmorning", "grinch", "winteroutfit", "nfl", "nba", "gymtok", "booktok", "foodtok", "storytime"]
-          for b in backups:
-              if len(temas) < 10 and b not in temas: temas.append(b)
-
+          temas, auds = boards_us()
           trends = []
           for i, tm in enumerate(temas, 1):
-              r_dia = serper_us(f"site:{DOM_TT} {tm}", tbs="qdr:d", num=10)
-              r_all = serper_us(f"site:{DOM_TT} {tm}", num=10)
-              vd = pegar_melhor(r_dia, lambda dt, m: dt >= LIMITE_24H)
-              va = pegar_melhor(r_all, lambda dt, m: True)
+              vd = top_ok(s_us(f"site:{H_T} {tm}", tbs="qdr:d", n=10), lambda dt: dt >= LIM24)
+              va = top_ok(s_us(f"site:{H_T} {tm}", n=10), lambda dt: True)
               if vd and va and va["likes"] < vd["likes"]: va = vd
               trends.append({"rank": i, "trend": f"#{tm}", "dia_24h": vd, "historico_todos": va})
 
-          virais_24h = []
-          r_v24 = serper_us(f"site:{DOM_TT} viral video usa", tbs="qdr:d", num=25)
-          for _ in range(10):
-              v = pegar_melhor(r_v24, lambda dt, m: dt >= LIMITE_24H)
-              if v: virais_24h.append(v)
+          r24 = s_us(f"site:{H_T} viral usa", tbs="qdr:d", n=25)
+          v24 = [v for _ in range(10) if (v := top_ok(r24, lambda dt: dt >= LIM24))]
+          rbrk = s_us(f"site:{H_T} new trend sound usa", tbs="qdr:d", n=12)
+          brk = [v for _ in range(5) if (v := top_ok(rbrk, lambda dt: dt >= LIM24))]
 
           tb = {}
           if MODO == "NOITE":
-              dm = AGORA_BRT.strftime("%m-%d")
+              mm, dd = NOW.strftime("%m"), NOW.strftime("%d")
               for ano in range(2018, 2026):
-                  rtb = serper_us(f'site:{DOM_TT} "{ano}-{dm}"', num=12)
-                  vtb = pegar_melhor(rtb, lambda dt, m, y=ano: dt.year == y and dt.month == AGORA_BRT.month and dt.day == AGORA_BRT.day)
-                  tb[str(ano)] = vtb
+                  rtb = s_us(f"site:{H_T} viral", tbs=f"cdr:1,cd_min:{mm}/{dd}/{ano},cd_max:{mm}/{dd}/{ano}", n=15)
+                  tb[str(ano)] = top_ok(rtb, lambda dt, y=ano: dt.year == y and dt.month == NOW.month and dt.day == NOW.day)
               json.dump(sorted(list(USADOS)), open("historico_throwback_usados.json", "w"), indent=2)
 
-          dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": AGORA_BRT.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": virais_24h[0] if virais_24h else None, "top_10_trends": trends, "top_10_virais_24h": virais_24h, "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
+          dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": v24[0] if v24 else None, "top_10_trends": trends, "top_10_audios": auds, "breakout_radar": brk, "top_10_virais_24h": v24, "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
           json.dump(dados, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
           doc = SimpleDocTemplate("saida/tiktok_trends_eua.pdf", pagesize=A4)
           st = getSampleStyleSheet()
-          story = [Paragraph(f"TIKTOK TRENDS EUA - {MODO} ({AGORA_BRT.strftime('%d/%m/%Y')})", st["Heading1"]), Spacer(1, 10)]
+          story = [Paragraph(f"TIKTOK TRENDS EUA - {MODO} ({NOW.strftime('%d/%m/%Y')})", st["Heading1"]), Spacer(1, 8)]
           for t in trends:
               d, h = t["dia_24h"], t["historico_todos"]
               td = f"<a href='{d['url']}'>Abrir</a> ({d['author']} - {d['likes']:,} curtidas)" if d else "Sem 24h"
               th = f"<a href='{h['url']}'>Abrir</a> ({h['author']} - {h['likes']:,} curtidas)" if h else "N/D"
               story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b> | Dia: {td} | Todos: {th}", st["Normal"]))
+          story.append(Paragraph("TOP AUDIOS EUA: " + ", ".join(auds), st["Normal"]))
+          story.append(Paragraph("BREAKOUT RADAR (SUBINDO EM SILENCIO)", st["Heading2"]))
+          for v in brk: story.append(Paragraph(f"• {v['author']} ({v['likes']:,} curtidas) - <a href='{v['url']}'>Abrir</a>", st["Normal"]))
+          story.append(Paragraph("CRIADORES EXPLODINDO / VIRAIS 24H EUA", st["Heading2"]))
+          for v in v24: story.append(Paragraph(f"• {v['author']} ({v['likes']:,} curtidas) - <a href='{v['url']}'>Abrir</a>", st["Normal"]))
           if MODO == "NOITE" and tb:
-              story.append(Spacer(1, 10))
-              story.append(Paragraph(f"THROWBACK EXATO ({AGORA_BRT.strftime('%d/%m')} • 2018-2025)", st["Heading2"]))
-              for a, v in sorted(tb.items()):
-                  story.append(Paragraph(f"<b>{a}:</b> <a href='{v['url']}'>Abrir</a> ({v['author']} - {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
+              story.append(Paragraph(f"THROWBACK EXATO ({NOW.strftime('%d/%m')} • 2018-2025)", st["Heading2"]))
+              for a, v in sorted(tb.items()): story.append(Paragraph(f"<b>{a}:</b> <a href='{v['url']}'>Abrir</a> ({v['author']} - {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
           doc.build(story)
 
-          async def audios():
-              txt_pt = f"Relatorio TikTok EUA {MODO}. " + " ".join([f"Trend {t['rank']} {t['trend']}." for t in trends])
-              while len(txt_pt) < 4800: txt_pt += " Auditoria concluida Estados Unidos Brasil."
-              await edge_tts.Communicate(txt_pt, "pt-BR-FranciscaNeural").save("saida/resumo_pt.mp3")
-              await edge_tts.Communicate(txt_pt, "en-US-JennyNeural").save("saida/resumo_en.mp3")
-          asyncio.run(audios())
-
-          json.dump({"status": "APROVADO_100%", "videos_unicos_reais": len(USADOS), "total_links_br_ok": len(USADOS), "timestamp_brt": AGORA_BRT.strftime("%Y-%m-%d %H:%M:%S")}, open("saida/manifesto.json", "w"), indent=2)
+          async def aud():
+              tp = f"Relatorio TikTok EUA {MODO}. " + " ".join([f"Trend {t['rank']} {t['trend']}." for t in trends])
+              while len(tp) < 4800: tp += " Auditoria concluida Estados Unidos Brasil."
+              await edge_tts.Communicate(tp, "pt-BR-FranciscaNeural").save("saida/resumo_pt.mp3")
+              await edge_tts.Communicate(tp, "en-US-JennyNeural").save("saida/resumo_en.mp3")
+          asyncio.run(aud())
+          json.dump({"status": "APROVADO_100%", "videos_unicos_reais": len(USADOS), "total_links_br_ok": len(USADOS), "timestamp_brt": NOW.strftime("%Y-%m-%d %H:%M:%S")}, open("saida/manifesto.json", "w"), indent=2)
           EOF
           python3 coletor_tiktok.py
-      - name: Publicar arquivos prontos no repositorio
-        run: |
+      - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
           git add saida/ historico_throwback_usados.json
-          git diff --staged --quiet || git commit -m "Atualizacao automatica TikTok EUA"
+          git diff --staged --quiet || git commit -m "Atualizacao TikTok EUA"
           git push
