@@ -1,71 +1,280 @@
 {
   "status": "APROVADO_100%",
-  "edicao": "TARDE",
-  "gerado_brt": "2026-12-29 00:52:30",
+  "edicao": "NOITE",
+  "gerado_brt": "2026-12-29 01:00:48",
   "mais_viral_24h": null,
   "top_10_trends": [
     {
       "rank": 1,
-      "trend": "#trend_us_1",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#newyear2027",
+      "dia_24h": {
+        "id": "7724387293083045133",
+        "author": "@vanessavv28",
+        "url": "https://www.tiktok.com/@vanessavv28/video/7724387293083045133",
+        "likes": 10700,
+        "views": 760200,
+        "created_utc": "2026-12-28T16:07:45Z",
+        "year": 2026,
+        "caption": "Counting down for 🎆NEW YEAR 2027 #newyear2027 ##newyearparty #newyeareve #newyeardecor #balloondecor ",
+        "music": "sonido original"
+      },
+      "historico_todos": {
+        "id": "7721858276366896406",
+        "author": "@callummcmurdoo",
+        "url": "https://www.tiktok.com/@callummcmurdoo/video/7721858276366896406",
+        "likes": 204500,
+        "views": 833000,
+        "created_utc": "2026-12-21T20:33:52Z",
+        "year": 2026,
+        "caption": "Year has went so fast #2026 #newyear #2027 ",
+        "music": "audio originale"
+      }
     },
     {
       "rank": 2,
-      "trend": "#trend_us_2",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#christmasmorning",
+      "dia_24h": {
+        "id": "7724503785975958798",
+        "author": "@lindsarnold",
+        "url": "https://www.tiktok.com/@lindsarnold/video/7724503785975958798",
+        "likes": 72600,
+        "views": 437600,
+        "created_utc": "2026-12-28T23:39:48Z",
+        "year": 2026,
+        "caption": "3 days post Christmas vibes over here 😅 #momof3 #momlifebelike #momsoftiktok ",
+        "music": "original sound"
+      },
+      "historico_todos": {
+        "id": "7721820392159071501",
+        "author": "@brunchwithbabs",
+        "url": "https://www.tiktok.com/@brunchwithbabs/video/7721820392159071501",
+        "likes": 432900,
+        "views": 3300000,
+        "created_utc": "2026-12-21T18:06:52Z",
+        "year": 2026,
+        "caption": "Click the link in my bio for my Christmas morning recipes! 🎄 Many of these recipes have been part of our family’s Christmas morning traditions for over 40 years",
+        "music": "original sound"
+      }
     },
     {
       "rank": 3,
-      "trend": "#trend_us_3",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#grinch",
+      "dia_24h": {
+        "id": "7724391604378684703",
+        "author": "@drseuss",
+        "url": "https://www.tiktok.com/@drseuss/video/7724391604378684703",
+        "likes": 5763,
+        "views": 31500,
+        "created_utc": "2026-12-28T16:24:29Z",
+        "year": 2026,
+        "caption": "Stream the collab of the century this New Year's Eve on YouTube at 11:30 PM EST - The Grinch and The Cat in the Hat are hosting an unhinged countdown you won't ",
+        "music": "original sound"
+      },
+      "historico_todos": {
+        "id": "7036450262613069062",
+        "author": "@justinsantanatorres",
+        "url": "https://www.tiktok.com/@justinsantanatorres/video/7036450262613069062",
+        "likes": 14000000,
+        "views": 74500000,
+        "created_utc": "2021-11-30T19:40:43Z",
+        "year": 2021,
+        "caption": "tHe GrInCh 🥸 #universalorlando",
+        "music": "original sound"
+      }
     },
     {
       "rank": 4,
-      "trend": "#trend_us_4",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#winteroutfit",
+      "dia_24h": {
+        "id": "7724361904893824278",
+        "author": "@mirumune",
+        "url": "https://www.tiktok.com/@mirumune/video/7724361904893824278",
+        "likes": 9740,
+        "views": 41000,
+        "created_utc": "2026-12-28T14:29:14Z",
+        "year": 2026,
+        "caption": "i think i’m ready for cold weather now #winterfashion #fashiontiktok #outfitinspo ",
+        "music": "original sound"
+      },
+      "historico_todos": {
+        "id": "7721889762772094247",
+        "author": "@claireatk_",
+        "url": "https://www.tiktok.com/@claireatk_/video/7721889762772094247",
+        "likes": 69300,
+        "views": 731100,
+        "created_utc": "2026-12-21T22:36:03Z",
+        "year": 2026,
+        "caption": "",
+        "music": "WANDA"
+      }
     },
     {
       "rank": 5,
-      "trend": "#trend_us_5",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#nfl",
+      "dia_24h": {
+        "id": "7724535878902697247",
+        "author": "@nfl",
+        "url": "https://www.tiktok.com/@nfl/video/7724535878902697247",
+        "likes": 10900,
+        "views": 189700,
+        "created_utc": "2026-12-29T01:44:20Z",
+        "year": 2026,
+        "caption": "that’s fan dedication right there 🗣️ #nfl #newyorkgiants ",
+        "music": "original sound"
+      },
+      "historico_todos": {
+        "id": "7724072793775590669",
+        "author": "@nfl",
+        "url": "https://www.tiktok.com/@nfl/video/7724072793775590669",
+        "likes": 623100,
+        "views": 6900000,
+        "created_utc": "2026-12-27T19:47:20Z",
+        "year": 2026,
+        "caption": "😭 #jacobybrissett #derrickhenry #baltimoreravens #nfl ",
+        "music": "original sound"
+      }
     },
     {
       "rank": 6,
-      "trend": "#trend_us_6",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#nba",
+      "dia_24h": {
+        "id": "7724203652310715662",
+        "author": "@nba",
+        "url": "https://www.tiktok.com/@nba/video/7724203652310715662",
+        "likes": 56700,
+        "views": 766700,
+        "created_utc": "2026-12-28T04:15:08Z",
+        "year": 2026,
+        "caption": "Crazy ending had everyone holding their breath‼️🤯 #NBA #NBAHighlights #Warriors #Timberwolves ",
+        "music": "original sound"
+      },
+      "historico_todos": {
+        "id": "7716809378073971998",
+        "author": "@nba",
+        "url": "https://www.tiktok.com/@nba/video/7716809378073971998",
+        "likes": 154300,
+        "views": 949000,
+        "created_utc": "2026-12-08T06:01:34Z",
+        "year": 2026,
+        "caption": "Scottie Barnes out here putting up 2k numbers 😂 #NBA #basketball #ScottieBarnes #Raptors",
+        "music": "original sound"
+      }
     },
     {
       "rank": 7,
-      "trend": "#trend_us_7",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#gymtok",
+      "dia_24h": {
+        "id": "7724385579701374221",
+        "author": "@rugrataaron",
+        "url": "https://www.tiktok.com/@rugrataaron/video/7724385579701374221",
+        "likes": 3542,
+        "views": 15700,
+        "created_utc": "2026-12-28T16:01:06Z",
+        "year": 2026,
+        "caption": "I want it bad #gymedit #physique #gymtok #aesthetic #targetaudience ",
+        "music": "me myself and i"
+      },
+      "historico_todos": {
+        "id": "7714156082003741991",
+        "author": "@brosunderthebar",
+        "url": "https://www.tiktok.com/@brosunderthebar/video/7714156082003741991",
+        "likes": 150700,
+        "views": 1200000,
+        "created_utc": "2026-12-01T02:25:25Z",
+        "year": 2026,
+        "caption": "Real.                                                           #gymtok #gym #gymbro #fyp #viral ",
+        "music": "Somewhere Only We Know"
+      }
     },
     {
       "rank": 8,
-      "trend": "#trend_us_8",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#booktok",
+      "dia_24h": {
+        "id": "7724408530920312095",
+        "author": "@bookmarkdbyemily",
+        "url": "https://www.tiktok.com/@bookmarkdbyemily/video/7724408530920312095",
+        "likes": 25000,
+        "views": 235000,
+        "created_utc": "2026-12-28T17:30:10Z",
+        "year": 2026,
+        "caption": "Mystery book boxes??? Sign me up! 😍 #booktok #bookshopping #bookstore #mysterybox #blindbox @Books A Million ",
+        "music": "original sound"
+      },
+      "historico_todos": {
+        "id": "7724408530920312095",
+        "author": "@bookmarkdbyemily",
+        "url": "https://www.tiktok.com/@bookmarkdbyemily/video/7724408530920312095",
+        "likes": 25000,
+        "views": 235000,
+        "created_utc": "2026-12-28T17:30:10Z",
+        "year": 2026,
+        "caption": "Mystery book boxes??? Sign me up! 😍 #booktok #bookshopping #bookstore #mysterybox #blindbox @Books A Million ",
+        "music": "original sound"
+      }
     },
     {
       "rank": 9,
-      "trend": "#trend_us_9",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#foodtok",
+      "dia_24h": {
+        "id": "7724435246426459431",
+        "author": "@gone.in.3minz",
+        "url": "https://www.tiktok.com/@gone.in.3minz/video/7724435246426459431",
+        "likes": 5965,
+        "views": 92300,
+        "created_utc": "2026-12-28T19:13:50Z",
+        "year": 2026,
+        "caption": "Who’s sick of gravy ? #mukbang #friedrice #spam #foodtok #ukfood ",
+        "music": "original sound"
+      },
+      "historico_todos": {
+        "id": "7714525275823820046",
+        "author": "@loveeeee631",
+        "url": "https://www.tiktok.com/@loveeeee631/video/7714525275823820046",
+        "likes": 151400,
+        "views": 9700000,
+        "created_utc": "2026-12-02T02:18:05Z",
+        "year": 2026,
+        "caption": "#foodtok ",
+        "music": "가을바람"
+      }
     },
     {
       "rank": 10,
-      "trend": "#trend_us_10",
-      "dia_24h": null,
-      "historico_todos": null
+      "trend": "#storytime",
+      "dia_24h": {
+        "id": "7724392572436630823",
+        "author": "@talesbydianna",
+        "url": "https://www.tiktok.com/@talesbydianna/video/7724392572436630823",
+        "likes": 121700,
+        "views": 517500,
+        "created_utc": "2026-12-28T16:28:14Z",
+        "year": 2026,
+        "caption": "Behind Her Smile ~ Ep11 #EPICTalesByD #TalesByD #storytime ",
+        "music": "original sound"
+      },
+      "historico_todos": {
+        "id": "7724392572436630823",
+        "author": "@talesbydianna",
+        "url": "https://www.tiktok.com/@talesbydianna/video/7724392572436630823",
+        "likes": 121700,
+        "views": 517500,
+        "created_utc": "2026-12-28T16:28:14Z",
+        "year": 2026,
+        "caption": "Behind Her Smile ~ Ep11 #EPICTalesByD #TalesByD #storytime ",
+        "music": "original sound"
+      }
     }
   ],
   "top_10_virais_24h": [],
-  "throwback": null,
-  "total_links_br_ok": 8
+  "throwback": {
+    "2018": null,
+    "2019": null,
+    "2020": null,
+    "2021": null,
+    "2022": null,
+    "2023": null,
+    "2024": null,
+    "2025": null
+  },
+  "total_links_br_ok": 28
 }
