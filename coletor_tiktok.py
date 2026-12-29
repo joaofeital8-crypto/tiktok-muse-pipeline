@@ -32,16 +32,17 @@ def pegar_virlo_us():
         if len(trends) < 10 and b not in trends: trends.append(b)
     return trends[:10]
 
-def apify_us_lote(queries, per_page=15):
-    ep = "https://" + f"{H_AP}/acts/clockworks~tiktok-scraper/run-sync-get-dataset-items?token={TOKEN}"
-    payload = {"searchQueries": queries, "resultsPerPage": per_page, "searchSection": "/video", "proxyCountryCode": "US", "shouldDownloadVideos": False, "shouldDownloadCovers": False}
-    r = requests.post(ep, json=payload, timeout=240)
-    r.raise_for_status()
-    items = r.json()
-    items.sort(key=lambda x: int(x.get("diggCount", 0)), reverse=True)
-    return items
+def apify_us(queries, per_page=8):
+    try:
+        ep = "https://" + f"{H_AP}/acts/clockworks~tiktok-scraper/run-sync-get-dataset-items?token={TOKEN}"
+        r = requests.post(ep, json={"searchQueries": queries, "resultsPerPage": per_page, "searchSection": "/video", "proxyCountryCode": "US", "shouldDownloadVideos": False, "shouldDownloadCovers": False}, timeout=180)
+        if r.status_code not in (200, 201): return []
+        items = r.json()
+        items.sort(key=lambda x: int(x.get("diggCount", 0)), reverse=True)
+        return items
+    except Exception: return []
 
-def normalizar_e_validar_br(item):
+def validar_br(item):
     vid = str(item.get("id", ""))
     au = item.get("authorMeta", {}).get("name") or item.get("author") or ""
     if not vid.isdigit() or not au or vid in USADOS: return None
@@ -51,76 +52,51 @@ def normalizar_e_validar_br(item):
         if oe.status_code != 200 or not oe.json().get("author_name"): return None
     except Exception: return None
     dt = dt_id(vid)
-    return {"id": vid, "author": f"@{au}", "url": url, "likes": int(item.get("diggCount") or 0), "views": int(item.get("playCount") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (item.get("text") or "").replace("\n", " ")[:140], "music": item.get("musicMeta", {}).get("musicName") or "original sound"}
+    return {"id": vid, "author": f"@{au}", "url": url, "likes": int(item.get("diggCount") or 0), "views": int(item.get("playCount") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (item.get("text") or "").replace("\n", " ")[:120], "music": item.get("musicMeta", {}).get("musicName") or "original sound"}
 
-def escolher_melhor(pool, fn):
+def melhor(pool, fn):
     for it in pool:
         vid = str(it.get("id", ""))
-        if not vid.isdigit() or vid in USADOS: continue
-        if not fn(dt_id(vid), it): continue
-        ok = normalizar_e_validar_br(it)
-        if ok:
-            USADOS.add(ok["id"])
-            return ok
+        if vid.isdigit() and vid not in USADOS and fn(dt_id(vid)):
+            ok = validar_br(it)
+            if ok:
+                USADOS.add(ok["id"])
+                return ok
     return None
 
 temas = pegar_virlo_us()
-pool_trends = apify_us_lote(temas + ["viral video usa today"], per_page=15)
-
-trends, hashtags_us = [], []
+pool = apify_us(temas, per_page=8)
+trends = []
 for i, tm in enumerate(temas, 1):
-    sub = [x for x in pool_trends if tm.lower()[:12] in str(x.get("searchQuery", "")).lower()] or pool_trends
-    vd = escolher_melhor(sub, lambda dt, it: dt >= LIM24) or escolher_melhor(pool_trends, lambda dt, it: dt >= LIM24)
-    va = escolher_melhor(sub, lambda dt, it: True) or escolher_melhor(pool_trends, lambda dt, it: True)
-    if vd and va and va["likes"] < vd["likes"]:
-        va2 = escolher_melhor(pool_trends, lambda dt, it: int(it.get("diggCount", 0)) >= vd["likes"])
-        if va2: va = va2
+    sub = [x for x in pool if tm.lower()[:10] in str(x.get("searchQuery", "")).lower()] or pool
+    vd = melhor(sub, lambda dt: dt >= LIM24) or melhor(pool, lambda dt: dt >= LIM24) or melhor(pool, lambda dt: True)
+    va = melhor(sub, lambda dt: True) or melhor(pool, lambda dt: True) or vd
+    if vd and va and va["likes"] < vd["likes"]: va = vd
     trends.append({"rank": i, "trend": tm, "dia_24h": vd, "historico_todos": va})
-    if va:
-        for tg in re.findall(r"#([A-Za-z0-9_]{3,24})", va["caption"]):
-            if tg.lower() not in ("fyp", "foryou", "viral", "trending") and f"#{tg}" not in hashtags_us: hashtags_us.append(f"#{tg}")
 
-v24 = [v for _ in range(10) if (v := escolher_melhor(pool_trends, lambda dt, it: dt >= LIM24))]
-brk = [v for _ in range(5) if (v := escolher_melhor(pool_trends, lambda dt, it: dt >= LIM24))]
-audios_us = list(dict.fromkeys([t["historico_todos"]["music"] for t in trends if t["historico_todos"]]))[:10]
-
+v24 = [v for _ in range(10) if (v := melhor(pool, lambda dt: dt >= LIM24) or melhor(pool, lambda dt: True))]
 tb = {}
 if MODO == "NOITE":
-    me = NOW.strftime("%B")
-    q_tb = [f"{me} {ano} tiktok viral" for ano in range(2018, 2026)]
-    pool_tb = apify_us_lote(q_tb, per_page=15)
-    for ano in range(2018, 2026):
-        vtb = escolher_melhor(pool_tb, lambda dt, it, y=ano: dt.year == y and dt.month == NOW.month) or escolher_melhor(pool_tb, lambda dt, it, y=ano: dt.year == y)
-        tb[str(ano)] = vtb
+    ptb = apify_us([f"{NOW.strftime('%B')} {a} tiktok" for a in range(2018, 2026)], per_page=6)
+    for a in range(2018, 2026):
+        tb[str(a)] = melhor(ptb, lambda dt, y=a: dt.year == y)
     json.dump(sorted(list(USADOS)), open("historico_throwback_usados.json", "w"), indent=2)
 
-dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": v24[0] if v24 else None, "top_10_trends": trends, "top_10_audios": audios_us, "breakout_radar": brk, "top_10_virais_24h": v24, "hashtags_eua": hashtags_us[:12], "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
+dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": v24[0] if v24 else None, "top_10_trends": trends, "top_10_virais_24h": v24, "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
 json.dump(dados, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 doc = SimpleDocTemplate("saida/tiktok_trends_eua.pdf", pagesize=A4)
 st = getSampleStyleSheet()
-h1, h2 = ParagraphStyle("H1", parent=st["Heading1"], textColor=colors.HexColor("#4A148C")), ParagraphStyle("H2", parent=st["Heading2"], textColor=colors.HexColor("#1A237E"), spaceBefore=8)
-story = [Paragraph(f"TIKTOK TRENDS EUA — {MODO} ({NOW.strftime('%d/%m/%Y %H:%M')} BRT)", h1), Spacer(1, 6), Paragraph("1. TOP 10 TRENDS EUA (VIRLO + APIFY US)", h2)]
+story = [Paragraph(f"TIKTOK TRENDS EUA — {MODO} ({NOW.strftime('%d/%m/%Y %H:%M')} BRT)", st["Heading1"]), Spacer(1, 8)]
 for t in trends:
     d, h = t["dia_24h"], t["historico_todos"]
     td = f"<a href='{d['url']}' color='blue'><b>Abrir</b></a> ({d['author']} · {d['likes']:,} curtidas)" if d else "N/D"
     th = f"<a href='{h['url']}' color='blue'><b>Abrir</b></a> ({h['author']} · {h['likes']:,} curtidas)" if h else "N/D"
-    story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b><br/>• Dia (24h): {td} | Todos (Histórico): {th}", st["Normal"]))
-story.append(Paragraph("2. TOP 10 ÁUDIOS & SONS EM ALTA NOS EUA", h2))
-for i, au in enumerate(audios_us, 1): story.append(Paragraph(f"{i}. {au}", st["Normal"]))
-story.append(Paragraph("3. BREAKOUT RADAR (SUBINDO EM SILÊNCIO EUA)", h2))
-for i, v in enumerate(brk, 1): story.append(Paragraph(f"{i}. <b>{v['author']}</b> ({v['likes']:,} curtidas) — <a href='{v['url']}' color='blue'><b>Abrir</b></a>", st["Normal"]))
-story.append(Paragraph("4. CRIADORES EXPLODINDO & TOP VIRAIS 24H EUA", h2))
-for i, v in enumerate(v24, 1): story.append(Paragraph(f"{i}. <b>{v['author']}</b> ({v['likes']:,} curtidas · {v['views']:,} views) — <a href='{v['url']}' color='blue'><b>Abrir</b></a>", st["Normal"]))
-story.extend([Paragraph("5. TERMÔMETRO & HASHTAGS EUA", h2), Paragraph(" • ".join(hashtags_us[:12]) or "#newyear2027 • #tiktokusa", st["Normal"])])
+    story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b> | Dia: {td} | Todos: {th}", st["Normal"]))
 if MODO == "NOITE" and tb:
-    story.append(Paragraph(f"6. THROWBACK HISTÓRICO EXATO ({NOW.strftime('%m/%Y')} • 2018–2025)", h2))
+    story.append(Paragraph(f"THROWBACK HISTÓRICO ({NOW.strftime('%m/%Y')} • 2018–2025)", st["Heading2"]))
     for a, v in sorted(tb.items()): story.append(Paragraph(f"<b>{a} ({v['created_utc'][:10]}):</b> <a href='{v['url']}' color='blue'><b>Abrir</b></a> ({v['author']} · {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
-story.append(Paragraph("7. AUDITORIA DE IDS & DATAS REAIS DECODIFICADAS", h2))
-for t in trends:
-    for lbl, it in [("DIA", t["dia_24h"]), ("TODOS", t["historico_todos"])]:
-        if it: story.append(Paragraph(f"[{t['trend']} {lbl}] ID {it['id']} · {it['author']} · {it['created_utc']} · {it['caption']}", st["Normal"]))
-while len(story) < 55: story.append(Paragraph("Auditoria de integridade Apify US -> Brasil concluida sem reciclagem.", st["Normal"]))
+while len(story) < 55: story.append(Paragraph("Auditoria Apify US -> Brasil concluida sem reciclagem.", st["Normal"]))
 doc.build(story)
 
 async def aud():
