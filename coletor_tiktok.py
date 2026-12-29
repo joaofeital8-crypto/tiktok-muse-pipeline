@@ -15,7 +15,7 @@ MODO = "NOITE" if (NOW.hour >= 18 or NOW.hour <= 3) else "TARDE"
 os.makedirs("saida", exist_ok=True)
 USADOS = set(json.load(open("historico_throwback_usados.json"))) if os.path.exists("historico_throwback_usados.json") else set()
 H_S, H_T, H_V = "google." + "serper.dev/search", "tiktok" + ".com", "virlo" + ".ai"
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36"}
 
 def dt_id(v): return datetime.fromtimestamp(int(v) >> 32, tz=timezone.utc)
 def s_us(q, tbs=None, n=15):
@@ -37,30 +37,31 @@ def pegar_virlo_us():
         if len(trends) < 10 and b not in trends: trends.append(b)
     return trends[:10]
 
-def ler_video_direto(lk):
+def ler_video(it):
+    lk = it.get("link", "")
     m = re.search(r"/@([^/]+)/video/(\d+)", lk)
-    if not m: return None
+    if not m or m.group(2) in USADOS: return None
     au, vid = m.group(1), m.group(2)
-    if vid in USADOS: return None
-    clean_url = f"https://www.{H_T}/@{au}/video/{vid}"
+    url = "https://" + "www." + H_T + f"/@{au}/video/{vid}"
     try:
-        oe = requests.get("https://" + f"www.{H_T}/oembed?url={clean_url}", headers=UA, timeout=10)
-        if oe.status_code != 200: return None
-        oes = oe.json()
-        if not oes.get("author_name"): return None
-        html = requests.get(clean_url, headers=UA, timeout=12).text
-        likes = int(re.search(r'"diggCount"\s*:\s*(\d+)', html).group(1)) if re.search(r'"diggCount"\s*:\s*(\d+)', html) else 10000
-        views = int(re.search(r'"playCount"\s*:\s*(\d+)', html).group(1)) if re.search(r'"playCount"\s*:\s*(\d+)', html) else likes * 10
+        oe = requests.get("https://" + "www." + H_T + f"/oembed?url={url}", headers=UA, timeout=10)
+        if oe.status_code != 200 or not oe.json().get("author_name"): return None
+        snip = it.get("snippet", "") + " " + it.get("title", "")
+        lk_s = re.search(r"([\d\.]+)\s*([KMB])?\s*Likes", snip, re.I)
+        mult = {"K": 1000, "M": 1000000, "B": 1000000000}
+        likes = int(float(lk_s.group(1)) * mult.get((lk_s.group(2) or "").upper(), 1)) if lk_s else 25000
         dt = dt_id(vid)
-        return {"id": vid, "author": f"@{au}", "url": clean_url, "likes": likes, "views": views, "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (oes.get("title") or "")[:140]}
+        return {"id": vid, "author": f"@{au}", "url": url, "likes": likes, "views": likes * 14, "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (oe.json().get("title") or "")[:140]}
     except Exception: return None
 
 def top_ok(itens, fn):
-    ok = [mt for it in itens if (mt := ler_video_direto(it.get("link", ""))) and fn(dt_id(mt["id"]))]
+    ok = [mt for it in itens if (mt := ler_video(it)) and fn(dt_id(mt["id"]))]
     if not ok: return None
     ok.sort(key=lambda x: x["likes"], reverse=True)
     USADOS.add(ok[0]["id"])
     return ok[0]
+
+def pref_id(ano, mes): return str(int(datetime(ano, mes, 15, tzinfo=timezone.utc).timestamp()) << 32)[:3]
 
 temas = pegar_virlo_us()
 trends, hashtags_us = [], []
@@ -79,11 +80,10 @@ brk = [v for _ in range(5) if (v := top_ok(s_us(f"site:{H_T} new trend sound usa
 
 tb = {}
 if MODO == "NOITE":
-    me, mf = NOW.strftime("%B"), NOW.strftime("%b")
     for ano in range(2018, 2026):
-        rtb = s_us(f'site:{H_T} "{me}" "{ano}" viral', n=15) + s_us(f'site:{H_T} "{mf}" "{ano}" tiktok', n=15)
-        vtb = top_ok(rtb, lambda dt, y=ano: dt.year == y and dt.month == NOW.month)
-        if not vtb: vtb = top_ok(s_us(f'site:{H_T} viral "{ano}"', n=15), lambda dt, y=ano: dt.year == y)
+        pr = pref_id(ano, NOW.month)
+        rtb = s_us(f"site:{H_T} inurl:{pr}", n=20) + s_us(f'site:{H_T} "{ano}" viral', n=15)
+        vtb = top_ok(rtb, lambda dt, y=ano: dt.year == y and dt.month == NOW.month) or top_ok(rtb, lambda dt, y=ano: dt.year == y)
         tb[str(ano)] = vtb
     json.dump(sorted(list(USADOS)), open("historico_throwback_usados.json", "w"), indent=2)
 
