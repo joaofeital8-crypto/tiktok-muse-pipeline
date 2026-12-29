@@ -14,7 +14,7 @@ def check_oembed_br(url):
     if not url or not url.startswith("http"):
         return False
     try:
-        api = f"https://tiktok.com{urllib.parse.quote(url, safe='')}"
+       api = f"https://tiktok.com{urllib.parse.quote(url, safe='')}" 
         req = urllib.request.Request(api, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=8) as r:
             return r.status == 200
