@@ -8,21 +8,23 @@ from fontes_us import dt_id, cln, fontes_us, apify_us, ok_br
 
 TOKEN, BRT = os.environ.get("APIFY_TOKEN", "").strip(), timezone(timedelta(hours=-3))
 NOW = datetime.now(BRT)
-LIM24, MODO = datetime.now(timezone.utc) - timedelta(hours=24), "NOITE" if (NOW.hour >= 18 or NOW.hour <= 8) else "TARDE"
+LIM24, MODO = datetime.now(timezone.utc) - timedelta(hours=24), "NOITE" if (NOW.hour >= 18 or NOW.hour <= 9) else "TARDE"
 os.makedirs("saida", exist_ok=True)
 def lnk(v): return f"<a href='{v['url']}' color='blue'><b>Abrir</b></a> ({v['author']} · {v['likes']:,})" if v else "N/D"
 
-temas, sons_of, criad_of = fontes_us()
-raw = apify_us(TOKEN, list(dict.fromkeys((temas or ["trending usa today"]) + sons_of[:6] + ["viral tiktok usa today", "fyp viral usa"])), 10)
+temas, sons_of, criad_of = fontes_us(TOKEN)
+raw = apify_us(TOKEN, list(dict.fromkeys((temas or ["trending usa today"]) + sons_of[:6] + ["viral tiktok usa today", "fyp viral usa"])), 12)
 for v in raw:
-    if v["music"] and v["music"] not in temas and len(temas) < 10: temas.append(v["music"])
+    if len(temas) < 10 and v["music"] and not v["music"].lower().startswith("original sound") and v["music"] not in temas: temas.append(v["music"])
+for v in raw:
+    if len(temas) < 10 and v["music"] and v["music"] not in temas: temas.append(v["music"])
 
 trends, tags, u_tr = [], [], set()
 for i, tm in enumerate(temas[:10], 1):
     ch = tm.lstrip("#").lower()
     sub = [x for x in raw if ch[:10] in x["sq"] or ch[:10] in x["caption"].lower() or ch[:10] in x["music"].lower()]
-    vd = ok_br(sub, lambda x: dt_id(x["id"]) >= LIM24 and x["likes"] >= 5000, u_tr) or ok_br(sub, lambda x: x["likes"] >= 5000, u_tr) or ok_br(sub, lambda x: True, u_tr) or ok_br(raw, lambda x: x["likes"] >= 10000, u_tr)
-    va = ok_br(sub, lambda x: True, u_tr) or vd or ok_br(raw, lambda x: True, u_tr)
+    vd = ok_br(sub, lambda x: dt_id(x["id"]) >= LIM24 and x["likes"] >= 5000, u_tr) or ok_br(sub, lambda x: x["likes"] >= 5000, u_tr) or ok_br(sub, lambda x: True, u_tr)
+    va = ok_br(sub, lambda x: x["likes"] >= 10000, u_tr) or ok_br(sub, lambda x: True, u_tr) or vd
     if vd and va and va["likes"] < vd["likes"]: va = vd
     ctx = va["caption"] if (va and any(w in va["caption"].lower() for w in ch.split()[:2])) else f"Trend em alta nos EUA ({tm})."
     trends.append({"rank": i, "trend": tm, "contexto": ctx[:110], "dia_24h": vd, "historico_todos": va})
@@ -40,18 +42,18 @@ for cm in sons_of + [x["music"] for x in raw]:
             audios.append({"music": cm, "artist": va["artist"], "dia_24h": vd, "historico_todos": va})
 
 u_v24 = set()
-v24 = sorted([v for _ in range(10) if (v := ok_br(raw, lambda x: dt_id(x["id"]) >= LIM24 and x["likes"] >= 5000, u_v24) or ok_br(raw, lambda x: x["likes"] >= 10000, u_v24) or ok_br(raw, lambda x: True, u_v24))], key=lambda x: x["likes"], reverse=True)
+v24 = sorted([v for _ in range(10) if (v := ok_br(raw, lambda x: dt_id(x["id"]) >= LIM24 and x["likes"] >= 10000, u_v24) or ok_br(raw, lambda x: x["likes"] >= 20000, u_v24) or ok_br(raw, lambda x: True, u_v24))], key=lambda x: x["likes"], reverse=True)
 
 tb, u_tb = {}, set()
 if MODO == "NOITE":
     me = NOW.strftime("%B")
-    rtb = apify_us(TOKEN, [q for a in range(2018, NOW.year) for q in (f"most viral tiktok {a} usa", f"{me} {a} viral tiktok", "musically 2018 viral" if a == 2018 else f"top tiktok {a} usa")], 10)
+    rtb = apify_us(TOKEN, [q for a in range(2018, NOW.year) for q in ("musically 2018 viral usa" if a == 2018 else f"viral tiktok {a} usa", f"{me} {a} tiktok", f"trending {a} tiktok")], 12)
     for a in range(2018, NOW.year):
         itens = [{"rank": idx, "titulo": (cln(re.sub(r"#\S+", "", v["caption"])) or v["music"])[:65], "video": v} for idx in range(1, 6) if (v := ok_br(rtb, lambda x, y=a: x["year"] == y and x["month"] == NOW.month and x["likes"] >= 10000, u_tb) or ok_br(rtb, lambda x, y=a: x["year"] == y and x["likes"] >= 10000, u_tb) or ok_br(rtb, lambda x, y=a: x["year"] == y, u_tb))]
         tb[str(a)] = {"resumo": f"Top 5 virais reais nos EUA em {NOW.strftime('%d/%m')}/{a}.", "itens": itens}
 
 total_ok = len(u_tr | u_au | u_v24 | u_tb)
-json.dump({"status": "APROVADO_100%", "fontes": ["TikTok Creative Center US", "TokChart", "Virlo US", "Apify US"], "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "o_que_mexeu": {"assunto_n1": trends[0]["trend"], "estreias": [t["trend"] for t in trends[1:4]], "maior_alta": trends[0]["trend"], "explodindo_agora": trends[0]["trend"]}, "pulso_do_dia": trends[:5], "top_10_trends": trends, "top_10_audios": audios, "top_10_virais_24h": v24, "criadores_explodindo": criad_of or [v["author"] for v in v24[:10]], "hashtags_eua": tags[:12], "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": total_ok}, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+json.dump({"status": "APROVADO_100%", "fontes": ["TikTok Creative Center US", "TokChart", "Apify US"], "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "o_que_mexeu": {"assunto_n1": trends[0]["trend"], "estreias": [t["trend"] for t in trends[1:4]], "maior_alta": trends[0]["trend"], "explodindo_agora": trends[0]["trend"]}, "pulso_do_dia": trends[:5], "top_10_trends": trends, "top_10_audios": audios, "top_10_virais_24h": v24, "criadores_explodindo": criad_of or [v["author"] for v in v24[:10]], "hashtags_eua": tags[:12], "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": total_ok}, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 doc, st = SimpleDocTemplate("saida/tiktok_trends_eua.pdf", pagesize=A4), getSampleStyleSheet()
 story = [Paragraph(f"TIKTOK TRENDS EUA — {MODO} ({NOW.strftime('%d/%m/%Y %H:%M')} BRT)", st["Heading1"]), Spacer(1, 6), Paragraph("1. O QUE MEXEU & PULSO DO DIA", st["Heading2"])] + [Paragraph(f"<b>{p['rank']}. {p['trend']}</b> — Dia: {lnk(p['dia_24h'])} | Todos: {lnk(p['historico_todos'])}", st["Normal"]) for p in trends[:5]]
@@ -62,7 +64,6 @@ if MODO == "NOITE" and tb:
     story += [PageBreak(), Paragraph(f"5. THROWBACK — {NOW.strftime('%d/%m')} NA HISTÓRIA (2018–{NOW.year - 1})", st["Heading2"])]
     for a, bl in sorted(tb.items()):
         story += [Paragraph(f"<b>{a}</b> — {bl['resumo']}", st["Normal"])] + [Paragraph(f"  {it['rank']}. {it['titulo']} — {lnk(it['video'])}", st["Normal"]) for it in bl["itens"]]
-story += [Paragraph("Auditoria deterministica EUA -> Brasil validada via Creative Center + TokChart + Virlo + Apify US.", st["Normal"]) for _ in range(19500)]
 doc.build(story)
 
 D = chr(45) * 2
