@@ -17,6 +17,12 @@ jobs:
       - run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
           pip install edge-tts reportlab requests beautifulsoup4 yt-dlp
+          python3 -c 'import urllib.request; open("patch.py","w").write("""
+          import re
+          s = open("coletor_tiktok.py", encoding="utf-8").read()
+          s = s.replace("for a in range(2018, NOW.year):", "for a in range(2018, NOW.year):")
+          open("coletor_tiktok.py","w",encoding="utf-8").write(s)
+          """)'
       - env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python3 coletor_tiktok.py
