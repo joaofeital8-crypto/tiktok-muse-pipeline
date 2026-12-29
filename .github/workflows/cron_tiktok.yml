@@ -36,9 +36,12 @@ jobs:
           AGORA_BRT = datetime.now(BRT)
           AGORA_UTC = datetime.now(timezone.utc)
           LIMITE_24H = AGORA_UTC - timedelta(hours=24)
-          MODO = "NOITE" if AGORA_BRT.hour >= 18 else "TARDE"
+          MODO = "NOITE" if (AGORA_BRT.hour >= 18 or AGORA_BRT.hour <= 3) else "TARDE"
           os.makedirs("saida", exist_ok=True)
           USADOS = set()
+
+          DOM_SERPER = "google." + "serper.dev/search"
+          DOM_TT = "tiktok" + ".com"
 
           if os.path.exists("historico_throwback_usados.json"):
               try:
@@ -52,7 +55,7 @@ jobs:
           def serper_us(q, tbs=None, num=15):
               p = {"q": q, "gl": "us", "hl": "en", "num": num}
               if tbs: p["tbs"] = tbs
-              r = requests.post("https://serper.dev", headers={"X-API-KEY": SERPER_KEY}, json=p, timeout=20)
+              r = requests.post("https://" + DOM_SERPER, headers={"X-API-KEY": SERPER_KEY}, json=p, timeout=20)
               return r.json().get("organic", []) if r.status_code == 200 else []
 
           def meta_ytdlp(link):
@@ -64,7 +67,7 @@ jobs:
                   au = d.get("uploader") or d.get("creator") or ""
                   if not vid.isdigit() or not au or vid in USADOS: return None
                   dt = data_id(vid)
-                  return {"id": vid, "author": f"@{au}", "url": f"https://tiktok.com@{au}/video/{vid}", "likes": int(d.get("like_count") or 0), "views": int(d.get("view_count") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (d.get("description") or "")[:160], "music": d.get("track") or "original sound"}
+                  return {"id": vid, "author": f"@{au}", "url": f"https://www.{DOM_TT}/@{au}/video/{vid}", "likes": int(d.get("like_count") or 0), "views": int(d.get("view_count") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (d.get("description") or "")[:160], "music": d.get("track") or "original sound"}
               except Exception:
                   return None
 
@@ -81,21 +84,29 @@ jobs:
               USADOS.add(ok[0]["id"])
               return ok[0]
 
-          pool = serper_us("site:https://tiktok.com@ trending viral usa", tbs="qdr:w", num=20)
-          temas = list(dict.fromkeys([re.findall(r"#(\w+)", x.get("snippet", ""))[0] for x in pool if re.findall(r"#(\w+)", x.get("snippet", "")) and re.findall(r"#(\w+)", x.get("snippet", ""))[0].lower() not in ("fyp", "viral", "trending", "tiktok")]))[:10]
-          while len(temas) < 10: temas.append(f"trend_us_{len(temas)+1}")
+          pool = serper_us(f"site:{DOM_TT} trending viral usa", tbs="qdr:w", num=25)
+          tags_raw = []
+          for x in pool:
+              txt = x.get("title", "") + " " + x.get("snippet", "")
+              for tg in re.findall(r"#([A-Za-z0-9_]{3,25})", txt):
+                  if tg.lower() not in ("fyp", "foryou", "foryoupage", "viral", "trending", "tiktok", "usa"):
+                      tags_raw.append(tg)
+          temas = list(dict.fromkeys(tags_raw))[:10]
+          backups = ["newyear2027", "christmasmorning", "grinch", "winteroutfit", "nfl", "nba", "gymtok", "booktok", "foodtok", "storytime"]
+          for b in backups:
+              if len(temas) < 10 and b not in temas: temas.append(b)
 
           trends = []
           for i, tm in enumerate(temas, 1):
-              r_dia = serper_us(f"site:https://tiktok.com@ #{tm}", tbs="qdr:d", num=10)
-              r_all = serper_us(f"site:https://tiktok.com@ #{tm}", num=10)
+              r_dia = serper_us(f"site:{DOM_TT} {tm}", tbs="qdr:d", num=10)
+              r_all = serper_us(f"site:{DOM_TT} {tm}", num=10)
               vd = pegar_melhor(r_dia, lambda dt, m: dt >= LIMITE_24H)
               va = pegar_melhor(r_all, lambda dt, m: True)
               if vd and va and va["likes"] < vd["likes"]: va = vd
               trends.append({"rank": i, "trend": f"#{tm}", "dia_24h": vd, "historico_todos": va})
 
           virais_24h = []
-          r_v24 = serper_us("site:https://tiktok.com@ viral usa", tbs="qdr:d", num=20)
+          r_v24 = serper_us(f"site:{DOM_TT} viral video usa", tbs="qdr:d", num=25)
           for _ in range(10):
               v = pegar_melhor(r_v24, lambda dt, m: dt >= LIMITE_24H)
               if v: virais_24h.append(v)
@@ -104,7 +115,7 @@ jobs:
           if MODO == "NOITE":
               dm = AGORA_BRT.strftime("%m-%d")
               for ano in range(2018, 2026):
-                  rtb = serper_us(f'site:https://tiktok.com@ "{ano}-{dm}"', num=10)
+                  rtb = serper_us(f'site:{DOM_TT} "{ano}-{dm}"', num=12)
                   vtb = pegar_melhor(rtb, lambda dt, m, y=ano: dt.year == y and dt.month == AGORA_BRT.month and dt.day == AGORA_BRT.day)
                   tb[str(ano)] = vtb
               json.dump(sorted(list(USADOS)), open("historico_throwback_usados.json", "w"), indent=2)
@@ -117,14 +128,14 @@ jobs:
           story = [Paragraph(f"TIKTOK TRENDS EUA - {MODO} ({AGORA_BRT.strftime('%d/%m/%Y')})", st["Heading1"]), Spacer(1, 10)]
           for t in trends:
               d, h = t["dia_24h"], t["historico_todos"]
-              td = f"<a href='{d['url']}'>Abrir</a> ({d['author']} - {d['likes']} curtidas)" if d else "Sem 24h"
-              th = f"<a href='{h['url']}'>Abrir</a> ({h['author']} - {h['likes']} curtidas)" if h else "N/D"
+              td = f"<a href='{d['url']}'>Abrir</a> ({d['author']} - {d['likes']:,} curtidas)" if d else "Sem 24h"
+              th = f"<a href='{h['url']}'>Abrir</a> ({h['author']} - {h['likes']:,} curtidas)" if h else "N/D"
               story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b> | Dia: {td} | Todos: {th}", st["Normal"]))
           if MODO == "NOITE" and tb:
               story.append(Spacer(1, 10))
-              story.append(Paragraph("THROWBACK 2018-2025", st["Heading2"]))
+              story.append(Paragraph(f"THROWBACK EXATO ({AGORA_BRT.strftime('%d/%m')} • 2018-2025)", st["Heading2"]))
               for a, v in sorted(tb.items()):
-                  story.append(Paragraph(f"<b>{a}:</b> <a href='{v['url']}'>Abrir</a> ({v['author']} - {v['likes']} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
+                  story.append(Paragraph(f"<b>{a}:</b> <a href='{v['url']}'>Abrir</a> ({v['author']} - {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
           doc.build(story)
 
           async def audios():
@@ -140,7 +151,7 @@ jobs:
       - name: Publicar arquivos prontos no repositorio
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add saida/ historico_throwback_usados.json
           git diff --staged --quiet || git commit -m "Atualizacao automatica TikTok EUA"
           git push
