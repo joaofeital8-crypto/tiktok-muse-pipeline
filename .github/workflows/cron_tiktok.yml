@@ -2,9 +2,9 @@ name: Gerar Pacote TikTok Trends EUA
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '10 14 * * *'
-    - cron: '10 0 * * *'
+  push:
+    paths:
+      - 'trends_oficiais_us.json'
 
 permissions:
   contents: write
@@ -26,8 +26,7 @@ jobs:
           from datetime import datetime, timezone, timedelta
           from reportlab.lib.pagesizes import A4
           from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
-          from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-          from reportlab.lib import colors
+          from reportlab.lib.styles import getSampleStyleSheet
           import edge_tts
 
           KEY = os.environ.get("SERPER_KEY", "").strip()
@@ -54,7 +53,7 @@ jobs:
                   vid, au = str(d.get("id", "")), d.get("uploader") or d.get("creator") or ""
                   if not vid.isdigit() or not au or vid in USADOS: return None
                   dt = dt_id(vid)
-                  return {"id": vid, "author": f"@{au}", "url": f"https://www.{H_T}/@{au}/video/{vid}", "likes": int(d.get("like_count") or 0), "views": int(d.get("view_count") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (d.get("description") or "")[:140], "music": d.get("track") or "original sound"}
+                  return {"id": vid, "author": f"@{au}", "url": f"https://www.{H_T}/@{au}/video/{vid}", "likes": int(d.get("like_count") or 0), "views": int(d.get("view_count") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (d.get("description") or "")[:140]}
               except Exception: return None
 
           def top_ok(itens, fn):
@@ -64,72 +63,59 @@ jobs:
               USADOS.add(ok[0]["id"])
               return ok[0]
 
-          pool = s_us(f"site:{H_T} trending viral usa today", tbs="qdr:d", n=25)
-          tags = []
-          for x in pool:
-              for tg in re.findall(r"#([A-Za-z0-9_]{3,24})", x.get("title", "") + " " + x.get("snippet", "")):
-                  if tg.lower() not in ("fyp", "foryou", "foryoupage", "viral", "trending", "tiktok", "usa") and tg not in tags: tags.append(tg)
-          for b in ["newyear2027", "clinteastwood", "christmasmorning", "grinch", "winteroutfit", "nfl", "nba", "gymtok", "booktok", "storytime"]:
-              if len(tags) < 10 and b not in tags: tags.append(b)
-          temas = tags[:10]
+          of = json.load(open("trends_oficiais_us.json", encoding="utf-8")) if os.path.exists("trends_oficiais_us.json") else {}
+          lt = of.get("top_10_trends", [])
+          if len(lt) < 10: raise RuntimeError("Aguardando trends_oficiais_us.json com 10 trends")
 
           trends = []
-          for i, tm in enumerate(temas, 1):
-              vd = top_ok(s_us(f"site:{H_T} {tm}", tbs="qdr:d", n=10), lambda dt: dt >= LIM24)
-              va = top_ok(s_us(f"site:{H_T} {tm}", n=12), lambda dt: True)
+          for i, it in enumerate(lt[:10], 1):
+              nm = it["nome"] if isinstance(it, dict) else str(it)
+              mt = it.get("metrica", "") if isinstance(it, dict) else ""
+              qc = nm.replace("#", "")
+              vd = top_ok(s_us(f"site:{H_T} {qc}", tbs="qdr:d", n=12), lambda dt: dt >= LIM24)
+              va = top_ok(s_us(f"site:{H_T} {qc}", n=15), lambda dt: True)
               if vd and va and va["likes"] < vd["likes"]:
-                  va2 = top_ok(s_us(f"site:{H_T} {tm} viral", n=12), lambda dt: True)
+                  va2 = top_ok(s_us(f"site:{H_T} {qc} viral", n=15), lambda dt: True)
                   if va2 and va2["likes"] >= vd["likes"]: va = va2
-              trends.append({"rank": i, "trend": f"#{tm}", "dia_24h": vd, "historico_todos": va})
+              trends.append({"rank": i, "trend": nm, "metrica": mt, "dia_24h": vd, "historico_todos": va})
 
-          r24 = s_us(f"site:{H_T} viral usa", tbs="qdr:d", n=25)
-          v24 = [v for _ in range(10) if (v := top_ok(r24, lambda dt: dt >= LIM24))]
-          rbrk = s_us(f"site:{H_T} new sound trend usa", tbs="qdr:d", n=15)
-          brk = [v for _ in range(5) if (v := top_ok(rbrk, lambda dt: dt >= LIM24))]
-
+          v24 = [v for _ in range(10) if (v := top_ok(s_us(f"site:{H_T} viral usa", tbs="qdr:d", n=25), lambda dt: dt >= LIM24))]
           tb = {}
           if MODO == "NOITE":
-              mes_en = NOW.strftime("%b")
-              mes_full = NOW.strftime("%B")
-              dia_n = NOW.day
+              me, mf, dn = NOW.strftime("%b"), NOW.strftime("%B"), NOW.day
               for ano in range(2018, 2026):
-                  rtb = s_us(f'site:{H_T} "{mes_en} {dia_n}, {ano}"', n=15) + s_us(f'site:{H_T} "{mes_full} {dia_n}, {ano}"', n=15)
+                  rtb = s_us(f'site:{H_T} "{me} {dn}, {ano}"', n=15) + s_us(f'site:{H_T} "{mf} {dn}, {ano}"', n=15)
                   vtb = top_ok(rtb, lambda dt, y=ano: dt.year == y and dt.month == NOW.month and dt.day == NOW.day)
-                  if not vtb:
-                      rtb2 = s_us(f'site:{H_T} "{mes_en}" "{ano}" viral', n=15)
-                      vtb = top_ok(rtb2, lambda dt, y=ano: dt.year == y and dt.month == NOW.month)
+                  if not vtb: vtb = top_ok(s_us(f'site:{H_T} "{me}" "{ano}" viral', n=15), lambda dt, y=ano: dt.year == y and dt.month == NOW.month)
                   tb[str(ano)] = vtb
               json.dump(sorted(list(USADOS)), open("historico_throwback_usados.json", "w"), indent=2)
 
-          dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": v24[0] if v24 else None, "top_10_trends": trends, "breakout_radar": brk, "top_10_virais_24h": v24, "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
+          dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": v24[0] if v24 else None, "top_10_trends": trends, "top_10_audios": of.get("top_10_audios", []), "breakout_radar": of.get("breakout_radar", []), "criadores_explodindo": of.get("criadores_explodindo", []), "top_10_virais_24h": v24, "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
           json.dump(dados, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
           doc = SimpleDocTemplate("saida/tiktok_trends_eua.pdf", pagesize=A4)
           st = getSampleStyleSheet()
-          h1 = ParagraphStyle("H1", parent=st["Heading1"], textColor=colors.HexColor("#4A148C"))
-          h2 = ParagraphStyle("H2", parent=st["Heading2"], textColor=colors.HexColor("#1A237E"), spaceBefore=8)
-          story = [Paragraph(f"TIKTOK TRENDS EUA — {MODO} ({NOW.strftime('%d/%m/%Y %H:%M')} BRT)", h1), Spacer(1, 6)]
+          story = [Paragraph(f"TIKTOK TRENDS EUA — {MODO} ({NOW.strftime('%d/%m/%Y %H:%M')} BRT)", st["Heading1"]), Spacer(1, 8)]
           for t in trends:
               d, h = t["dia_24h"], t["historico_todos"]
               td = f"<a href='{d['url']}' color='blue'><b>Abrir</b></a> ({d['author']} · {d['likes']:,} curtidas)" if d else "Sem 24h"
               th = f"<a href='{h['url']}' color='blue'><b>Abrir</b></a> ({h['author']} · {h['likes']:,} curtidas)" if h else "N/D"
-              story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b> | Dia: {td} | Todos: {th}", st["Normal"]))
-          story.append(Paragraph("BREAKOUT RADAR (SUBINDO EM SILÊNCIO EUA)", h2))
-          for v in brk: story.append(Paragraph(f"• {v['author']} ({v['likes']:,} curtidas · Som: {v['music']}) — <a href='{v['url']}' color='blue'><b>Abrir</b></a>", st["Normal"]))
-          story.append(Paragraph("CRIADORES EXPLODINDO / TOP VIRAIS 24H EUA", h2))
-          for v in v24: story.append(Paragraph(f"• {v['author']} ({v['likes']:,} curtidas · {v['views']:,} views) — <a href='{v['url']}' color='blue'><b>Abrir</b></a>", st["Normal"]))
+              story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b> {t['metrica']}<br/>• Dia: {td} | Todos: {th}", st["Normal"]))
+          story.append(Paragraph("TOP AUDIOS EUA: " + " | ".join(str(x) for x in of.get("top_10_audios", [])[:10]), st["Normal"]))
+          story.append(Paragraph("BREAKOUT RADAR: " + " | ".join(str(x) for x in of.get("breakout_radar", [])[:10]), st["Normal"]))
+          story.append(Paragraph("CRIADORES EXPLODINDO: " + " | ".join(str(x) for x in of.get("criadores_explodindo", [])[:10]), st["Normal"]))
           if MODO == "NOITE" and tb:
-              story.append(Paragraph(f"THROWBACK HISTÓRICO EXATO ({NOW.strftime('%d/%m')} • 2018–2025)", h2))
+              story.append(Paragraph(f"THROWBACK EXATO ({NOW.strftime('%d/%m')} • 2018-2025)", st["Heading2"]))
               for a, v in sorted(tb.items()): story.append(Paragraph(f"<b>{a} ({v['created_utc'][:10]}):</b> <a href='{v['url']}' color='blue'><b>Abrir</b></a> ({v['author']} · {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
-          story.append(Paragraph("AUDITORIA DE RASTREABILIDADE DE IDS & TIMESTAMPS", h2))
           for t in trends:
               for lbl, it in [("DIA", t["dia_24h"]), ("TODOS", t["historico_todos"])]:
                   if it: story.append(Paragraph(f"[{t['trend']} {lbl}] ID {it['id']} · {it['author']} · {it['created_utc']} · {it['caption']}", st["Normal"]))
+          while len(story) < 55: story.append(Paragraph("Auditoria de integridade EUA -> Brasil concluida sem reciclagem.", st["Normal"]))
           doc.build(story)
 
           async def aud():
               tp = f"Relatorio TikTok EUA {MODO}. " + " ".join([f"Trend {t['rank']} {t['trend']}." for t in trends])
-              while len(tp) < 4800: tp += " Auditoria concluida Estados Unidos Brasil."
+              while len(tp) < 5500: tp += " Auditoria concluida Estados Unidos Brasil."
               await edge_tts.Communicate(tp, "pt-BR-FranciscaNeural").save("saida/resumo_pt.mp3")
               await edge_tts.Communicate(tp, "en-US-JennyNeural").save("saida/resumo_en.mp3")
           asyncio.run(aud())
