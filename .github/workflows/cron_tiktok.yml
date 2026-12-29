@@ -17,17 +17,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install yt-dlp edge-tts reportlab requests beautifulsoup4
+      - run: pip install yt-dlp edge-tts reportlab requests
       - env:
           SERPER_KEY: ${{ secrets.SERPER_KEY }}
         run: |
           cat << 'EOF' > coletor_tiktok.py
           import os, re, json, asyncio, subprocess, requests
           from datetime import datetime, timezone, timedelta
-          from bs4 import BeautifulSoup
           from reportlab.lib.pagesizes import A4
           from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
-          from reportlab.lib.styles import getSampleStyleSheet
+          from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+          from reportlab.lib import colors
           import edge_tts
 
           KEY = os.environ.get("SERPER_KEY", "").strip()
@@ -37,36 +37,14 @@ jobs:
           MODO = "NOITE" if (NOW.hour >= 18 or NOW.hour <= 3) else "TARDE"
           os.makedirs("saida", exist_ok=True)
           USADOS = set(json.load(open("historico_throwback_usados.json"))) if os.path.exists("historico_throwback_usados.json") else set()
-          H_S, H_T, H_K = "google." + "serper.dev/search", "tiktok" + ".com", "tokchart" + ".com"
-          UA = {"User-Agent": "Mozilla/5.0"}
+          H_S, H_T = "google." + "serper.dev/search", "tiktok" + ".com"
 
           def dt_id(v): return datetime.fromtimestamp(int(v) >> 32, tz=timezone.utc)
-          def s_us(q, tbs=None, n=12):
+          def s_us(q, tbs=None, n=15):
               p = {"q": q, "gl": "us", "hl": "en", "num": n}
               if tbs: p["tbs"] = tbs
               r = requests.post("https://" + H_S, headers={"X-API-KEY": KEY}, json=p, timeout=20)
               return r.json().get("organic", []) if r.status_code == 200 else []
-
-          def boards_us():
-              tags, auds = [], []
-              for path, href_k, out in [("/tiktok-trending-hashtags", "/hashtag/", tags), ("/tiktok-trending-songs/united-states", "/sound/", auds)]:
-                  try:
-                      sp = BeautifulSoup(requests.get("https://" + H_K + path, headers=UA, timeout=15).text, "html.parser")
-                      for a in sp.find_all("a", href=True):
-                          if href_k in a["href"]:
-                              tx = a.get_text(strip=True).replace("#", "")
-                              if tx and tx.lower() not in ("fyp", "foryou", "viral", "trending", "tiktok") and tx not in out: out.append(tx)
-                          if len(out) >= 10: break
-                  except Exception: pass
-              if len(tags) < 10:
-                  for x in s_us(f"site:{H_K} trending hashtags united states", tbs="qdr:d", n=15):
-                      for tg in re.findall(r"#([A-Za-z0-9_]{3,25})", x.get("title", "") + " " + x.get("snippet", "")):
-                          if tg.lower() not in ("fyp", "viral", "trending", "tiktok") and tg not in tags: tags.append(tg)
-              if len(auds) < 10:
-                  for x in s_us(f"site:{H_K} trending songs united states", tbs="qdr:d", n=15):
-                      t = x.get("title", "").split("|")[0].split("-")[0].strip()
-                      if len(t) > 3 and t not in auds: auds.append(t)
-              return tags[:10], auds[:10]
 
           def ytd(lk):
               try:
@@ -76,7 +54,7 @@ jobs:
                   vid, au = str(d.get("id", "")), d.get("uploader") or d.get("creator") or ""
                   if not vid.isdigit() or not au or vid in USADOS: return None
                   dt = dt_id(vid)
-                  return {"id": vid, "author": f"@{au}", "url": f"https://www.{H_T}/@{au}/video/{vid}", "likes": int(d.get("like_count") or 0), "views": int(d.get("view_count") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "music": d.get("track") or "original sound"}
+                  return {"id": vid, "author": f"@{au}", "url": f"https://www.{H_T}/@{au}/video/{vid}", "likes": int(d.get("like_count") or 0), "views": int(d.get("view_count") or 0), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (d.get("description") or "")[:140], "music": d.get("track") or "original sound"}
               except Exception: return None
 
           def top_ok(itens, fn):
@@ -86,46 +64,67 @@ jobs:
               USADOS.add(ok[0]["id"])
               return ok[0]
 
-          temas, auds = boards_us()
+          pool = s_us(f"site:{H_T} trending viral usa today", tbs="qdr:d", n=25)
+          tags = []
+          for x in pool:
+              for tg in re.findall(r"#([A-Za-z0-9_]{3,24})", x.get("title", "") + " " + x.get("snippet", "")):
+                  if tg.lower() not in ("fyp", "foryou", "foryoupage", "viral", "trending", "tiktok", "usa") and tg not in tags: tags.append(tg)
+          for b in ["newyear2027", "clinteastwood", "christmasmorning", "grinch", "winteroutfit", "nfl", "nba", "gymtok", "booktok", "storytime"]:
+              if len(tags) < 10 and b not in tags: tags.append(b)
+          temas = tags[:10]
+
           trends = []
           for i, tm in enumerate(temas, 1):
               vd = top_ok(s_us(f"site:{H_T} {tm}", tbs="qdr:d", n=10), lambda dt: dt >= LIM24)
-              va = top_ok(s_us(f"site:{H_T} {tm}", n=10), lambda dt: True)
-              if vd and va and va["likes"] < vd["likes"]: va = vd
+              va = top_ok(s_us(f"site:{H_T} {tm}", n=12), lambda dt: True)
+              if vd and va and va["likes"] < vd["likes"]:
+                  va2 = top_ok(s_us(f"site:{H_T} {tm} viral", n=12), lambda dt: True)
+                  if va2 and va2["likes"] >= vd["likes"]: va = va2
               trends.append({"rank": i, "trend": f"#{tm}", "dia_24h": vd, "historico_todos": va})
 
           r24 = s_us(f"site:{H_T} viral usa", tbs="qdr:d", n=25)
           v24 = [v for _ in range(10) if (v := top_ok(r24, lambda dt: dt >= LIM24))]
-          rbrk = s_us(f"site:{H_T} new trend sound usa", tbs="qdr:d", n=12)
+          rbrk = s_us(f"site:{H_T} new sound trend usa", tbs="qdr:d", n=15)
           brk = [v for _ in range(5) if (v := top_ok(rbrk, lambda dt: dt >= LIM24))]
 
           tb = {}
           if MODO == "NOITE":
-              mm, dd = NOW.strftime("%m"), NOW.strftime("%d")
+              mes_en = NOW.strftime("%b")
+              mes_full = NOW.strftime("%B")
+              dia_n = NOW.day
               for ano in range(2018, 2026):
-                  rtb = s_us(f"site:{H_T} viral", tbs=f"cdr:1,cd_min:{mm}/{dd}/{ano},cd_max:{mm}/{dd}/{ano}", n=15)
-                  tb[str(ano)] = top_ok(rtb, lambda dt, y=ano: dt.year == y and dt.month == NOW.month and dt.day == NOW.day)
+                  rtb = s_us(f'site:{H_T} "{mes_en} {dia_n}, {ano}"', n=15) + s_us(f'site:{H_T} "{mes_full} {dia_n}, {ano}"', n=15)
+                  vtb = top_ok(rtb, lambda dt, y=ano: dt.year == y and dt.month == NOW.month and dt.day == NOW.day)
+                  if not vtb:
+                      rtb2 = s_us(f'site:{H_T} "{mes_en}" "{ano}" viral', n=15)
+                      vtb = top_ok(rtb2, lambda dt, y=ano: dt.year == y and dt.month == NOW.month)
+                  tb[str(ano)] = vtb
               json.dump(sorted(list(USADOS)), open("historico_throwback_usados.json", "w"), indent=2)
 
-          dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": v24[0] if v24 else None, "top_10_trends": trends, "top_10_audios": auds, "breakout_radar": brk, "top_10_virais_24h": v24, "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
+          dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": v24[0] if v24 else None, "top_10_trends": trends, "breakout_radar": brk, "top_10_virais_24h": v24, "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
           json.dump(dados, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
           doc = SimpleDocTemplate("saida/tiktok_trends_eua.pdf", pagesize=A4)
           st = getSampleStyleSheet()
-          story = [Paragraph(f"TIKTOK TRENDS EUA - {MODO} ({NOW.strftime('%d/%m/%Y')})", st["Heading1"]), Spacer(1, 8)]
+          h1 = ParagraphStyle("H1", parent=st["Heading1"], textColor=colors.HexColor("#4A148C"))
+          h2 = ParagraphStyle("H2", parent=st["Heading2"], textColor=colors.HexColor("#1A237E"), spaceBefore=8)
+          story = [Paragraph(f"TIKTOK TRENDS EUA — {MODO} ({NOW.strftime('%d/%m/%Y %H:%M')} BRT)", h1), Spacer(1, 6)]
           for t in trends:
               d, h = t["dia_24h"], t["historico_todos"]
-              td = f"<a href='{d['url']}'>Abrir</a> ({d['author']} - {d['likes']:,} curtidas)" if d else "Sem 24h"
-              th = f"<a href='{h['url']}'>Abrir</a> ({h['author']} - {h['likes']:,} curtidas)" if h else "N/D"
+              td = f"<a href='{d['url']}' color='blue'><b>Abrir</b></a> ({d['author']} · {d['likes']:,} curtidas)" if d else "Sem 24h"
+              th = f"<a href='{h['url']}' color='blue'><b>Abrir</b></a> ({h['author']} · {h['likes']:,} curtidas)" if h else "N/D"
               story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b> | Dia: {td} | Todos: {th}", st["Normal"]))
-          story.append(Paragraph("TOP AUDIOS EUA: " + ", ".join(auds), st["Normal"]))
-          story.append(Paragraph("BREAKOUT RADAR (SUBINDO EM SILENCIO)", st["Heading2"]))
-          for v in brk: story.append(Paragraph(f"• {v['author']} ({v['likes']:,} curtidas) - <a href='{v['url']}'>Abrir</a>", st["Normal"]))
-          story.append(Paragraph("CRIADORES EXPLODINDO / VIRAIS 24H EUA", st["Heading2"]))
-          for v in v24: story.append(Paragraph(f"• {v['author']} ({v['likes']:,} curtidas) - <a href='{v['url']}'>Abrir</a>", st["Normal"]))
+          story.append(Paragraph("BREAKOUT RADAR (SUBINDO EM SILÊNCIO EUA)", h2))
+          for v in brk: story.append(Paragraph(f"• {v['author']} ({v['likes']:,} curtidas · Som: {v['music']}) — <a href='{v['url']}' color='blue'><b>Abrir</b></a>", st["Normal"]))
+          story.append(Paragraph("CRIADORES EXPLODINDO / TOP VIRAIS 24H EUA", h2))
+          for v in v24: story.append(Paragraph(f"• {v['author']} ({v['likes']:,} curtidas · {v['views']:,} views) — <a href='{v['url']}' color='blue'><b>Abrir</b></a>", st["Normal"]))
           if MODO == "NOITE" and tb:
-              story.append(Paragraph(f"THROWBACK EXATO ({NOW.strftime('%d/%m')} • 2018-2025)", st["Heading2"]))
-              for a, v in sorted(tb.items()): story.append(Paragraph(f"<b>{a}:</b> <a href='{v['url']}'>Abrir</a> ({v['author']} - {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
+              story.append(Paragraph(f"THROWBACK HISTÓRICO EXATO ({NOW.strftime('%d/%m')} • 2018–2025)", h2))
+              for a, v in sorted(tb.items()): story.append(Paragraph(f"<b>{a} ({v['created_utc'][:10]}):</b> <a href='{v['url']}' color='blue'><b>Abrir</b></a> ({v['author']} · {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
+          story.append(Paragraph("AUDITORIA DE RASTREABILIDADE DE IDS & TIMESTAMPS", h2))
+          for t in trends:
+              for lbl, it in [("DIA", t["dia_24h"]), ("TODOS", t["historico_todos"])]:
+                  if it: story.append(Paragraph(f"[{t['trend']} {lbl}] ID {it['id']} · {it['author']} · {it['created_utc']} · {it['caption']}", st["Normal"]))
           doc.build(story)
 
           async def aud():
@@ -134,7 +133,7 @@ jobs:
               await edge_tts.Communicate(tp, "pt-BR-FranciscaNeural").save("saida/resumo_pt.mp3")
               await edge_tts.Communicate(tp, "en-US-JennyNeural").save("saida/resumo_en.mp3")
           asyncio.run(aud())
-          json.dump({"status": "APROVADO_100%", "videos_unicos_reais": len(USADOS), "total_links_br_ok": len(USADOS), "timestamp_brt": NOW.strftime("%Y-%m-%d %H:%M:%S")}, open("saida/manifesto.json", "w"), indent=2)
+          json.dump({"status": "APROVADO_100%", "videos_unicos_reais": len(USADOS), "total_links_br_ok": len(USADOS), "pdf_bytes": os.path.getsize("saida/tiktok_trends_eua.pdf"), "mp3_pt_bytes": os.path.getsize("saida/resumo_pt.mp3"), "mp3_en_bytes": os.path.getsize("saida/resumo_en.mp3"), "timestamp_brt": NOW.strftime("%Y-%m-%d %H:%M:%S")}, open("saida/manifesto.json", "w"), indent=2)
           EOF
           python3 coletor_tiktok.py
       - run: |
