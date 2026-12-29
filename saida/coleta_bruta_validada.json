@@ -1,10 +1,170 @@
 {
   "status": "APROVADO_100%",
   "edicao": "NOITE",
-  "gerado_brt": "2026-12-29 01:12:39",
+  "gerado_brt": "2026-12-29 01:16:09",
   "mais_viral_24h": null,
-  "top_10_trends": [],
-  "top_10_audios": [],
+  "top_10_trends": [
+    {
+      "rank": 1,
+      "trend": "#newyear2027",
+      "dia_24h": {
+        "id": "7724356345771724046",
+        "author": "@aliss0ng0nzalez",
+        "url": "https://www.tiktok.com/@aliss0ng0nzalez/video/7724356345771724046",
+        "likes": 2259,
+        "views": 25100,
+        "created_utc": "2026-12-28T14:07:39Z",
+        "year": 2026,
+        "caption": "So ready for 2027!!✨🤗 #newyear  #2027 ",
+        "music": "original sound"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 2,
+      "trend": "#clinteastwood",
+      "dia_24h": {
+        "id": "7724333795507326247",
+        "author": "@jenna_sais.quoi",
+        "url": "https://www.tiktok.com/@jenna_sais.quoi/video/7724333795507326247",
+        "likes": 1125,
+        "views": 9596,
+        "created_utc": "2026-12-28T12:40:09Z",
+        "year": 2026,
+        "caption": "Coming this January: Essential Eastwood These are my personal essential Eastwood films. Of course it’s not an exhaustive list.  Watchlist: -",
+        "music": "The Ecstasy of Gold - L'Estasi dell'Oro"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 3,
+      "trend": "#christmasmorning",
+      "dia_24h": {
+        "id": "7724384140824415518",
+        "author": "@yayathestar_",
+        "url": "https://www.tiktok.com/@yayathestar_/video/7724384140824415518",
+        "likes": 3711,
+        "views": 25100,
+        "created_utc": "2026-12-28T15:55:31Z",
+        "year": 2026,
+        "caption": "Waking up on Christmas morning 🥰",
+        "music": "original sound"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 4,
+      "trend": "#grinch",
+      "dia_24h": {
+        "id": "7724484999579225375",
+        "author": "@drseuss",
+        "url": "https://www.tiktok.com/@drseuss/video/7724484999579225375",
+        "likes": 866,
+        "views": 6588,
+        "created_utc": "2026-12-28T22:26:54Z",
+        "year": 2026,
+        "caption": "Warming up to this gift Max got me for when he’s out of town. #DrSeuss #TheGrinch #Grinchmas ",
+        "music": "original sound"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 5,
+      "trend": "#winteroutfit",
+      "dia_24h": {
+        "id": "7724388667418004775",
+        "author": "@ashii_lostlike_zoro",
+        "url": "https://www.tiktok.com/@ashii_lostlike_zoro/video/7724388667418004775",
+        "likes": 370,
+        "views": 11600,
+        "created_utc": "2026-12-28T16:13:05Z",
+        "year": 2026,
+        "caption": "I genuinely give up making ts video😭🥀 #layering #winteroutfit #outfitinspo #howtolayer #fashiontiktok ",
+        "music": "original sound"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 6,
+      "trend": "#nfl",
+      "dia_24h": {
+        "id": "7724228222044359950",
+        "author": "@nfl",
+        "url": "https://www.tiktok.com/@nfl/video/7724228222044359950",
+        "likes": 8789,
+        "views": 96700,
+        "created_utc": "2026-12-28T05:50:28Z",
+        "year": 2026,
+        "caption": "a true cb mentality 🗣️ #nfl #montaricbrown #jacksonvillejaguars ",
+        "music": "original sound"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 7,
+      "trend": "#nba",
+      "dia_24h": {
+        "id": "7724405590159658271",
+        "author": "@nba",
+        "url": "https://www.tiktok.com/@nba/video/7724405590159658271",
+        "likes": 12800,
+        "views": 160400,
+        "created_utc": "2026-12-28T17:18:45Z",
+        "year": 2026,
+        "caption": "“You played against my dad in your first NBA game ever.” 😅 #NBA #Basketball #LeBron",
+        "music": "original sound"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 8,
+      "trend": "#gymtok",
+      "dia_24h": {
+        "id": "7724395765027654932",
+        "author": "@joyymeek",
+        "url": "https://www.tiktok.com/@joyymeek/video/7724395765027654932",
+        "likes": 5855,
+        "views": 41700,
+        "created_utc": "2026-12-28T16:40:37Z",
+        "year": 2026,
+        "caption": "Morning physique 🥱 #gymmotivation #gym #fyp #viral #gymtok ",
+        "music": "original sound"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 9,
+      "trend": "#booktok",
+      "dia_24h": {
+        "id": "7724418855770017055",
+        "author": "@jensbooktok28",
+        "url": "https://www.tiktok.com/@jensbooktok28/video/7724418855770017055",
+        "likes": 6541,
+        "views": 32800,
+        "created_utc": "2026-12-28T18:10:14Z",
+        "year": 2026,
+        "caption": "yay i love these #booktok #bookish #romance #reads #viral ",
+        "music": "sonido original"
+      },
+      "historico_todos": null
+    },
+    {
+      "rank": 10,
+      "trend": "#storytime",
+      "dia_24h": {
+        "id": "7724396879538146612",
+        "author": "@teestorytimee",
+        "url": "https://www.tiktok.com/@teestorytimee/video/7724396879538146612",
+        "likes": 30000,
+        "views": 130300,
+        "created_utc": "2026-12-28T16:44:57Z",
+        "year": 2026,
+        "caption": "Part 3 #storytime #africanfolktales #tee_story_timee ",
+        "music": "original sound"
+      },
+      "historico_todos": null
+    }
+  ],
   "breakout_radar": [],
   "top_10_virais_24h": [],
   "throwback": {
@@ -17,5 +177,5 @@
     "2024": null,
     "2025": null
   },
-  "total_links_br_ok": 28
+  "total_links_br_ok": 38
 }
