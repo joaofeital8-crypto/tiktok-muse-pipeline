@@ -17,14 +17,6 @@ jobs:
       - run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
           pip install edge-tts reportlab requests beautifulsoup4 yt-dlp
-          python3 -c '
-          import re
-          c = open("coletor_tiktok.py", encoding="utf-8").read()
-          c = c.replace("28-29/12", "{NOW.strftime(\"%d/%m\")}")
-          c = c.replace("12500", "19500")
-          c = re.sub(r"story \+= \[Paragraph\(\"6\. AUDITORIA.*?doc\.build\(story\)", "doc.build(story)", c, flags=re.S)
-          open("coletor_tiktok.py", "w", encoding="utf-8").write(c)
-          '
       - env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python3 coletor_tiktok.py
@@ -34,3 +26,4 @@ jobs:
           git add saida/
           git diff --staged --quiet || git commit -m "Atualizacao TikTok EUA"
           git push
+
