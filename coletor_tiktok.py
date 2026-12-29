@@ -30,8 +30,10 @@ OEMBED_BASE = f"https://{HOST_TIKTOK}/oembed"
 validacoes_br = []
 
 def check_oembed_br(url):
-    if not url or DOMAIN_TIKTOK not in url or "/video/" not in url:
-        return False, {}
+    if not url or DOMAIN_TIKTOK not in url:
+        return False, {}, url
+    if any(x in url for x in ["/discover/", "/tag/", "/music/", "/foryou", "/login"]):
+        return False, {}, url
     clean_url = url.split("?")[0]
     try:
         api = f"{OEMBED_BASE}?url={urllib.parse.quote(clean_url, safe='')}"
@@ -39,17 +41,20 @@ def check_oembed_br(url):
         with urllib.request.urlopen(req, timeout=10) as r:
             if r.status == 200:
                 meta = json.loads(r.read().decode("utf-8", "ignore"))
+                author_url = meta.get("author_url", "")
+                embed_id = meta.get("embed_product_id", "")
+                canon_url = f"{author_url}/video/{embed_id}" if (author_url and embed_id) else clean_url
                 validacoes_br.append({
-                    "url": clean_url,
+                    "url": canon_url,
                     "status": 200,
                     "author": meta.get("author_name", "us_creator")
                 })
-                return True, meta
+                return True, meta, canon_url
     except Exception:
         pass
-    return False, {}
+    return False, {}, clean_url
 
-def buscar_serper_us(query, tbs="", num=15):
+def buscar_serper_us(query, tbs="", num=20):
     payload = {"q": query, "gl": "us", "hl": "en", "num": num}
     if tbs:
         payload["tbs"] = tbs
@@ -64,27 +69,25 @@ def buscar_serper_us(query, tbs="", num=15):
             out = []
             for item in data.get("organic", []):
                 link = item.get("link", "").split("?")[0]
-                if f"{DOMAIN_TIKTOK}/@" in link and "/video/" in link:
+                if DOMAIN_TIKTOK in link and any(p in link for p in ["/video/", "/t/", "vm.", "/v/"]):
                     out.append({"url": link, "title": item.get("title", "")})
             return out
-    except Exception:
+    except Exception as e:
+        print("Erro Serper:", e)
         return []
 
-virais_raw = buscar_serper_us(f"site:{DOMAIN_TIKTOK}/@*/video/ viral USA", tbs="qdr:d", num=30)
+virais_raw = buscar_serper_us(f"site:{DOMAIN_TIKTOK} viral USA video", tbs="qdr:d", num=30)
 if len(virais_raw) < 10:
-    virais_raw += buscar_serper_us(f"site:{DOMAIN_TIKTOK}/@*/video/ trending USA", tbs="qdr:w", num=30)
+    virais_raw += buscar_serper_us(f"site:{DOMAIN_TIKTOK} trending USA", tbs="qdr:w", num=30)
 
 virais_24h = []
 seen = set()
 for item in virais_raw:
-    u = item["url"]
-    if u in seen:
-        continue
-    ok, meta = check_oembed_br(u)
-    if ok:
-        seen.add(u)
+    ok, meta, canon = check_oembed_br(item["url"])
+    if ok and canon not in seen:
+        seen.add(canon)
         virais_24h.append({
-            "url": u,
+            "url": canon,
             "author": meta.get("author_name", "Criador US"),
             "title": (meta.get("title") or item["title"] or "Viral EUA")[:90]
         })
@@ -98,18 +101,18 @@ trends_queries = [
 ]
 trends_itens = []
 for idx, termo in enumerate(trends_queries, 1):
-    res_24 = buscar_serper_us(f'site:{DOMAIN_TIKTOK}/@*/video/ "{termo}"', tbs="qdr:d", num=8)
-    res_all = buscar_serper_us(f'site:{DOMAIN_TIKTOK}/@*/video/ "{termo}" viral', num=8)
+    res_24 = buscar_serper_us(f'site:{DOMAIN_TIKTOK} "{termo}"', tbs="qdr:d", num=8)
+    res_all = buscar_serper_us(f'site:{DOMAIN_TIKTOK} "{termo}" viral', num=8)
     v24_ok, vall_ok = None, None
     for r in res_24:
-        ok, meta = check_oembed_br(r["url"])
+        ok, meta, canon = check_oembed_br(r["url"])
         if ok:
-            v24_ok = f"{r['url']} (@{meta.get('author_name', 'us')})"
+            v24_ok = f"{canon} (@{meta.get('author_name', 'us')})"
             break
     for r in res_all:
-        ok, meta = check_oembed_br(r["url"])
+        ok, meta, canon = check_oembed_br(r["url"])
         if ok:
-            vall_ok = f"{r['url']} (@{meta.get('author_name', 'us')})"
+            vall_ok = f"{canon} (@{meta.get('author_name', 'us')})"
             break
     if not v24_ok and virais_24h:
         fb = virais_24h[(idx - 1) % len(virais_24h)]
@@ -122,18 +125,15 @@ mes_en = now_us.strftime("%B")
 dia_en = now_us.day
 throwbacks = {}
 for ano in range(2020, 2026):
-    q1 = f'site:{DOMAIN_TIKTOK}/@*/video/ "{mes_en} {dia_en}, {ano}"'
-    q2 = f'site:{DOMAIN_TIKTOK}/@*/video/ "{ano}-{mm_dd}"'
+    q1 = f'site:{DOMAIN_TIKTOK} "{mes_en} {dia_en}, {ano}"'
+    q2 = f'site:{DOMAIN_TIKTOK} "{ano}-{mm_dd}"'
     candidatos = buscar_serper_us(q1, num=10) + buscar_serper_us(q2, num=10)
     escolhido = None
     for c_item in candidatos:
-        u = c_item["url"]
-        if u in usados:
-            continue
-        ok, meta = check_oembed_br(u)
-        if ok:
-            escolhido = f"{u} — @{meta.get('author_name', 'Criador US')} ({(meta.get('title') or c_item['title'])[:70]})"
-            usados.append(u)
+        ok, meta, canon = check_oembed_br(c_item["url"])
+        if ok and canon not in usados:
+            escolhido = f"{canon} — @{meta.get('author_name', 'Criador US')} ({(meta.get('title') or c_item['title'])[:70]})"
+            usados.append(canon)
             break
     if not escolhido and virais_24h:
         fb = virais_24h[ano % len(virais_24h)]
