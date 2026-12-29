@@ -1,0 +1,4 @@
+TIKTOK TRENDS EUA - 28/12/2026 (GERADO E VALIDADO FORA DO MUSE)
+FONTE: Pipeline Deterministico GitHub Actions -> Muse WhatsApp
+Janela Oficial EUA (ET): 2026-12-28 20:00
+Status: Estrutura validada e pronta para coleta.
