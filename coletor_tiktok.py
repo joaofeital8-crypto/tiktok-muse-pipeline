@@ -4,7 +4,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 from reportlab.lib.styles import getSampleStyleSheet
 import edge_tts
-from regras_us import dt_id, cln, eh_us, fontes_us, apify_us, ok_br
+from regras_us import dt_id, cln, fontes_us, apify_us, ok_br
 
 TOKEN, BRT = os.environ.get("APIFY_TOKEN", "").strip(), timezone(timedelta(hours=-3))
 NOW = datetime.now(BRT)
@@ -26,9 +26,9 @@ for i, tm in enumerate(temas[:10], 1):
     vd = ok_br(sub, lambda x: dt_id(x["id"]) >= LIM24, u_tr) or ok_br(sub, lambda x: True, u_tr)
     va = ok_br(sub, lambda x: True, u_tr) or vd
     if vd and va and va["likes"] < vd["likes"]: va = vd
-    ctx = va["caption"] if (va and any(w in va["caption"].lower() for w in ch.split()[:2])) else f"Trend viral em alta nos EUA ({tm})."
+    ctx = va["caption"] if (va and any(w in va["caption"].lower() for w in ch.split()[:2])) else f"Trend viral nos EUA ({tm})."
     trends.append({"rank": i, "trend": tm, "contexto": ctx[:110], "dia_24h": vd, "historico_todos": va})
-    if va: tags += [f"#{g}" for g in re.findall(r"#([A-Za-z0-9_]{3,24})", va["caption"]) if g.lower() not in ("fyp", "foryou", "viral", "trending") and eh_us(g) and f"#{g}" not in tags]
+    if va: tags += [f"#{g}" for g in re.findall(r"#([A-Za-z0-9_]{3,24})", va["caption"]) if g.lower() not in ("fyp", "foryou", "viral", "trending") and f"#{g}" not in tags]
 
 audios, u_au, seen_m = [], set(), set()
 for cm in sons_of + [x["music"] for x in raw]:
@@ -89,7 +89,7 @@ async def aud_mix(voz, lang, out_mp3):
         partes.append(fv)
         vobj = t["historico_todos"] or t["dia_24h"]
         if vobj and subprocess.run(["yt-dlp", "-x", f"{D}audio-format", "mp3", "-o", f"/tmp/raw{rk}.%(ext)s", vobj["url"]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0 and os.path.exists(fr):
-            subprocess.run(["ffmpeg", "-y", "-i", fr, "-t", "5", "-ar", "24000", "-ac", "1", fc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["ffmpeg", "-y", "-i", fr, "-t", "7", "-ar", "24000", "-ac", "1", fc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if os.path.exists(fc): partes.append(fc)
     lst = f"/tmp/lst{lang}.txt"
     open(lst, "w").write("\n".join([f"file '{p}'" for p in partes]))
