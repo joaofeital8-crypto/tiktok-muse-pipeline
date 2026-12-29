@@ -1,149 +1,263 @@
 {
   "data_us": "28/12/2026",
   "total_links_br_ok": 36,
-  "pdf_bytes": 58435,
-  "mp3_pt_bytes": 1089072,
-  "mp3_en_bytes": 1157760,
+  "links_unicos": 36,
+  "pdf_bytes": 12947,
+  "mp3_pt_bytes": 423216,
+  "mp3_en_bytes": 507888,
+  "artefato_coleta": "saida/coleta_bruta_validada.json",
   "links": [
     {
-      "url": "https://www.tiktok.com/@kristaharrison4/video/7715272945530146078",
+      "url": "https://www.tiktok.com/@ishowspeed/video/7720669020256554254",
       "status": 200,
-      "author": "kristaharrison4"
+      "author": "ishowspeed",
+      "likes": 16011619,
+      "year": 2026
     },
     {
-      "url": "https://www.tiktok.com/@leojunior.848/video/7696568259792882974",
+      "url": "https://www.tiktok.com/@unclejimbo.vr/video/7710990327909256479",
       "status": 200,
-      "author": "leojunior.848"
+      "author": "unclejimbo.vr",
+      "likes": 8452724,
+      "year": 2026
     },
     {
-      "url": "https://www.tiktok.com/@mr.togola1/video/7724499330639449365",
+      "url": "https://www.tiktok.com/@little_lemon148/video/7723843604958989582",
       "status": 200,
-      "author": "mr.togola1"
+      "author": "little_lemon148",
+      "likes": 8225009,
+      "year": 2026
     },
     {
-      "url": "https://www.tiktok.com/@only.injapan/video/7714141001522154782",
+      "url": "https://www.tiktok.com/@1foreignnn/video/7707209017898192158",
       "status": 200,
-      "author": "only.injapan"
+      "author": "1foreignnn",
+      "likes": 5072607,
+      "year": 2026
     },
     {
-      "url": "https://www.tiktok.com/@lost_in_reality15/video/7706897954472234253",
+      "url": "https://www.tiktok.com/@vladkreii/video/7724206792405798157",
       "status": 200,
-      "author": "lost_in_reality15"
+      "author": "vladkreii",
+      "likes": 4063534,
+      "year": 2026
     },
     {
-      "url": "https://www.tiktok.com/@det_knee/video/7719065976494476575",
+      "url": "https://www.tiktok.com/@wellbu.trin/video/7709618723312733471",
       "status": 200,
-      "author": "det_knee"
+      "author": "wellbu.trin",
+      "likes": 3409202,
+      "year": 2026
     },
     {
-      "url": "https://www.tiktok.com/@evapzc/video/7708432841536802080",
+      "url": "https://www.tiktok.com/@qz1nn/video/7715556447043538183",
       "status": 200,
-      "author": "evapzc"
+      "author": "qz1nn",
+      "likes": 3362357,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@ledblocks/video/7719298368018713869",
+      "status": 200,
+      "author": "ledblocks",
+      "likes": 3188786,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@cassidycarol0/video/7721231807131159839",
+      "status": 200,
+      "author": "cassidycarol0",
+      "likes": 2938272,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@sabihaaa.xo/video/7723242273491733799",
+      "status": 200,
+      "author": "sabihaaa.xo",
+      "likes": 2349399,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@elizabethpenaa/video/7716729855009639694",
+      "status": 200,
+      "author": "elizabethpenaa",
+      "likes": 1870907,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@missoneil/video/7717040279215164703",
+      "status": 200,
+      "author": "missoneil",
+      "likes": 1428288,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@mhuynngc8312/video/7723449774178979103",
+      "status": 200,
+      "author": "mhuynngc8312",
+      "likes": 1381352,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@kaitlynlagon1/video/7722215778946125070",
+      "status": 200,
+      "author": "kaitlynlagon1",
+      "likes": 1191743,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@user3324291566156/video/7721889932104502548",
+      "status": 200,
+      "author": "user3324291566156",
+      "likes": 878770,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@larobenz/video/7723401757002304799",
+      "status": 200,
+      "author": "larobenz",
+      "likes": 742511,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@pinkblogz/video/7692848527759756552",
+      "status": 200,
+      "author": "pinkblogz",
+      "likes": 619573,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@.dopegirldiaries161/video/7695533358062849311",
+      "status": 200,
+      "author": ".dopegirldiaries161",
+      "likes": 500558,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@vegalot1/video/7719911274783477023",
+      "status": 200,
+      "author": "vegalot1",
+      "likes": 437989,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@matildepagano_/video/7706919309779422496",
+      "status": 200,
+      "author": "matildepagano_",
+      "likes": 437957,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@quammenhammarlund/video/7709816231267781918",
+      "status": 200,
+      "author": "quammenhammarlund",
+      "likes": 245982,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@stefff_2002/video/7721945687587294494",
+      "status": 200,
+      "author": "stefff_2002",
+      "likes": 231566,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@josueroofing01/video/7704172375016885535",
+      "status": 200,
+      "author": "josueroofing01",
+      "likes": 222541,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@madelynlovesu.xo/video/7709944345402690830",
+      "status": 200,
+      "author": "madelynlovesu.xo",
+      "likes": 199922,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@user852640546513/video/7691786105586208032",
+      "status": 200,
+      "author": "user852640546513",
+      "likes": 192497,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@viajero_tony1/video/7702121142470872350",
+      "status": 200,
+      "author": "viajero_tony1",
+      "likes": 175614,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@lorixasiaa/video/7719702985814658318",
+      "status": 200,
+      "author": "lorixasiaa",
+      "likes": 171094,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@6eed3bef/video/7723630371476131102",
+      "status": 200,
+      "author": "6eed3bef",
+      "likes": 166697,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@kaylee.marina/video/7724418409315847438",
+      "status": 200,
+      "author": "kaylee.marina",
+      "likes": 154917,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@kiara.calcano/video/7724450937586076942",
+      "status": 200,
+      "author": "kiara.calcano",
+      "likes": 117496,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@sumtrollniyah/video/7715241269152189726",
+      "status": 200,
+      "author": "sumtrollniyah",
+      "likes": 81515,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@ezjie51/video/7723741253669539086",
+      "status": 200,
+      "author": "ezjie51",
+      "likes": 75447,
+      "year": 2026
+    },
+    {
+      "url": "https://www.tiktok.com/@ahmirtanoli_0/video/7707098701117787405",
+      "status": 200,
+      "author": "ahmirtanoli_0",
+      "likes": 74449,
+      "year": 2026
     },
     {
       "url": "https://www.tiktok.com/@biskup32/video/7724362940257750303",
       "status": 200,
-      "author": "biskup32"
+      "author": "biskup32",
+      "likes": 68482,
+      "year": 2026
     },
     {
-      "url": "https://www.tiktok.com/@anonyme19zz/video/7717613741688360231",
+      "url": "https://www.tiktok.com/@dawn_flaherty/video/7711123375539637518",
       "status": 200,
-      "author": "anonyme19zz"
+      "author": "dawn_flaherty",
+      "likes": 66061,
+      "year": 2026
     },
     {
-      "url": "https://www.tiktok.com/@santi.sherma.bista/video/7695306945623838004",
+      "url": "https://www.tiktok.com/@lliw310/video/7710302176811224322",
       "status": 200,
-      "author": "santi.sherma.bista"
-    },
-    {
-      "url": "https://www.tiktok.com/@kristaharrison4/video/7715272945530146078",
-      "status": 200,
-      "author": "kristaharrison4"
-    },
-    {
-      "url": "https://www.tiktok.com/@kristaharrison4/video/7715272945530146078",
-      "status": 200,
-      "author": "kristaharrison4"
-    },
-    {
-      "url": "https://www.tiktok.com/@leojunior.848/video/7696568259792882974",
-      "status": 200,
-      "author": "leojunior.848"
-    },
-    {
-      "url": "https://www.tiktok.com/@leojunior.848/video/7696568259792882974",
-      "status": 200,
-      "author": "leojunior.848"
-    },
-    {
-      "url": "https://www.tiktok.com/@mr.togola1/video/7724499330639449365",
-      "status": 200,
-      "author": "mr.togola1"
-    },
-    {
-      "url": "https://www.tiktok.com/@mr.togola1/video/7724499330639449365",
-      "status": 200,
-      "author": "mr.togola1"
-    },
-    {
-      "url": "https://www.tiktok.com/@only.injapan/video/7714141001522154782",
-      "status": 200,
-      "author": "only.injapan"
-    },
-    {
-      "url": "https://www.tiktok.com/@only.injapan/video/7714141001522154782",
-      "status": 200,
-      "author": "only.injapan"
-    },
-    {
-      "url": "https://www.tiktok.com/@lost_in_reality15/video/7706897954472234253",
-      "status": 200,
-      "author": "lost_in_reality15"
-    },
-    {
-      "url": "https://www.tiktok.com/@lost_in_reality15/video/7706897954472234253",
-      "status": 200,
-      "author": "lost_in_reality15"
-    },
-    {
-      "url": "https://www.tiktok.com/@det_knee/video/7719065976494476575",
-      "status": 200,
-      "author": "det_knee"
-    },
-    {
-      "url": "https://www.tiktok.com/@det_knee/video/7719065976494476575",
-      "status": 200,
-      "author": "det_knee"
-    },
-    {
-      "url": "https://www.tiktok.com/@evapzc/video/7708432841536802080",
-      "status": 200,
-      "author": "evapzc"
-    },
-    {
-      "url": "https://www.tiktok.com/@evapzc/video/7708432841536802080",
-      "status": 200,
-      "author": "evapzc"
-    },
-    {
-      "url": "https://www.tiktok.com/@biskup32/video/7724362940257750303",
-      "status": 200,
-      "author": "biskup32"
-    },
-    {
-      "url": "https://www.tiktok.com/@biskup32/video/7724362940257750303",
-      "status": 200,
-      "author": "biskup32"
-    },
-    {
-      "url": "https://www.tiktok.com/@anonyme19zz/video/7717613741688360231",
-      "status": 200,
-      "author": "anonyme19zz"
-    },
-    {
-      "url": "https://www.tiktok.com/@anonyme19zz/video/7717613741688360231",
-      "status": 200,
-      "author": "anonyme19zz"
+      "author": "lliw310",
+      "likes": 57690,
+      "year": 2026
     }
   ]
 }
