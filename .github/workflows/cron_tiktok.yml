@@ -1,14 +1,11 @@
 name: Gerar Pacote TikTok Trends EUA
-
 on:
   workflow_dispatch:
   schedule:
     - cron: '37 17 * * *'
     - cron: '47 0 * * *'
-
 permissions:
   contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,13 +14,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install edge-tts reportlab requests beautifulsoup4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts reportlab requests beautifulsoup4 yt-dlp
       - env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python3 coletor_tiktok.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "actions@github.local"
-          git add saida/ historico_throwback_usados.json
+          git add saida/
           git diff --staged --quiet || git commit -m "Atualizacao TikTok EUA"
           git push
