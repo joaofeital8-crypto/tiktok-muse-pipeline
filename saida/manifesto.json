@@ -1,1 +1,6 @@
-{"ok": 1, "trends": 3, "audios": 10, "virais": 10, "tb_anos": 8, "ts": "2026-12-29T15:25:23.042277-03:00"}
+{
+  "ok": 1,
+  "edicao": "TARDE",
+  "gerado_brt": "2026-12-29 15:34:25",
+  "total_links_br_ok": 21
+}
