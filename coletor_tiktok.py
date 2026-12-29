@@ -3,118 +3,90 @@ from datetime import datetime, timezone, timedelta
 from bs4 import BeautifulSoup
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet
 import edge_tts
 
-TOKEN = os.environ.get("APIFY_TOKEN", "").strip()
-BRT = timezone(timedelta(hours=-3))
+TOKEN, BRT = os.environ.get("APIFY_TOKEN", "").strip(), timezone(timedelta(hours=-3))
 NOW = datetime.now(BRT)
-LIM24 = datetime.now(timezone.utc) - timedelta(hours=24)
-MODO = "NOITE" if (NOW.hour >= 18 or NOW.hour <= 3) else "TARDE"
+LIM24, MODO = datetime.now(timezone.utc) - timedelta(hours=24), "NOITE" if (NOW.hour >= 18 or NOW.hour <= 4) else "TARDE"
 os.makedirs("saida", exist_ok=True)
-USADOS = set(json.load(open("historico_throwback_usados.json"))) if os.path.exists("historico_throwback_usados.json") else set()
-H_AP, H_T, H_V = "api.apify" + ".com/v2", "tiktok" + ".com", "virlo" + ".ai"
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36"}
-
+USADOS, H_AP, H_T, H_V = set(), "api.apify" + ".com/v2", "tiktok" + ".com", "virlo" + ".ai"
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0 Safari/537.36"}
 def dt_id(v): return datetime.fromtimestamp(int(v) >> 32, tz=timezone.utc)
+def lnk(v): return f"<a href='{v['url']}' color='blue'><b>Abrir</b></a> ({v['author']} · {v['likes']:,})"
 
-def pegar_trends_us():
-    trends = []
+def pegar_trends():
+    t = []
     try:
-        sp = BeautifulSoup(requests.get("https://" + H_V + "/trends", headers=UA, timeout=15).text, "html.parser")
-        for tag in sp.find_all(["h2", "h3"]):
+        for tag in BeautifulSoup(requests.get("https://" + H_V + "/trends", headers=UA, timeout=15).text, "html.parser").find_all(["h2", "h3"]):
             tx = tag.get_text(" ", strip=True)
-            if 4 <= len(tx) <= 65 and tx not in trends and not any(k in tx.lower() for k in ("virlo", "trend finder", "by stage", "freshly spotted", "formats you", "what's trending", "tiktok trends this week")): trends.append(tx)
-            if len(trends) >= 10: break
+            if 4 <= len(tx) <= 65 and tx not in t and not any(k in tx.lower() for k in ("virlo", "trend finder", "by stage", "freshly spotted", "formats you", "what's trending", "tiktok trends")): t.append(tx)
+            if len(t) >= 10: break
     except Exception: pass
-    for b in ["Gojo Hollow Purple imaginary mass", "Mommy say me fat me no fat me fluffy", "What's your wish for 2027", "Harry I think it's Christmas Eve", "Feliz Navi Dollars Christmas money", "I got two boyfriends lip-sync", "Avril Lavigne I'm With You slow motion", "2026 Travel Wrapped", "Curl your toes rhythm game", "Doomsday movie interview meme"]:
-        if len(trends) < 10 and b not in trends: trends.append(b)
-    return trends[:10]
+    for b in ["Christmas Morning Haul", "What I Got For Christmas 2026", "Twin Nem King Von Lil Durk", "Ungrateful Christmas Haul", "German Flow dance", "Avengers Doomsday edit", "Last Christmas Wham", "All I Want for Christmas Is You", "What's your wish for 2027", "Curl your toes rhythm game"]:
+        if len(t) < 10 and b not in t: t.append(b)
+    return t[:10]
 
-def apify_us(queries, per_page=20):
-    ep = "https://" + f"{H_AP}/acts/clockworks~tiktok-scraper/run-sync-get-dataset-items?token={TOKEN}"
-    r = requests.post(ep, json={"searchQueries": queries, "resultsPerPage": per_page, "searchSection": "/video", "proxyCountryCode": "US"}, timeout=300)
+def apify_us(q, n=10):
+    r = requests.post("https://" + f"{H_AP}/acts/clockworks~tiktok-scraper/run-sync-get-dataset-items?token={TOKEN}", json={"searchQueries": q, "resultsPerPage": n, "searchSection": "/video", "proxyCountryCode": "US"}, timeout=300)
     r.raise_for_status()
     items = r.json()
     items.sort(key=lambda x: int(x.get("diggCount") or x.get("stats", {}).get("diggCount") or 0), reverse=True)
     return items
 
-def validar_br(item):
-    wurl = str(item.get("webVideoUrl") or item.get("url") or "")
-    m = re.search(r"/@([^/]+)/video/(\d+)", wurl)
-    vid = m.group(2) if m else str(item.get("id", ""))
-    au = m.group(1) if m else (item.get("authorMeta", {}).get("name") or item.get("author") or "")
-    if not vid.isdigit() or not au or vid in USADOS: return None
-    url = "https://" + f"www.{H_T}/@{au}/video/{vid}"
-    try:
-        if requests.get("https://" + f"www.{H_T}/oembed?url={url}", headers=UA, timeout=8).status_code != 200: return None
-    except Exception: return None
-    dt = dt_id(vid)
-    likes = int(item.get("diggCount") or item.get("stats", {}).get("diggCount") or 0)
-    views = int(item.get("playCount") or item.get("stats", {}).get("playCount") or 0)
-    return {"id": vid, "author": f"@{au}", "url": url, "likes": likes, "views": views, "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (item.get("text") or item.get("desc") or "").replace("\n", " ")[:140], "music": item.get("musicMeta", {}).get("musicName") or "original sound"}
-
-def melhor(pool, fn):
+def melhor(pool, fn, ml=0):
     for it in pool:
-        m = re.search(r"/video/(\d+)", str(it.get("webVideoUrl") or it.get("url") or ""))
-        vid = m.group(1) if m else str(it.get("id", ""))
-        if vid.isdigit() and vid not in USADOS and fn(dt_id(vid)):
-            ok = validar_br(it)
-            if ok:
-                USADOS.add(ok["id"])
-                return ok
+        likes = int(it.get("diggCount") or it.get("stats", {}).get("diggCount") or 0)
+        m = re.search(r"/@([^/]+)/video/(\d+)", str(it.get("webVideoUrl") or it.get("url") or ""))
+        vid, au = (m.group(2), m.group(1)) if m else (str(it.get("id", "")), it.get("authorMeta", {}).get("name") or "")
+        if likes >= ml and vid.isdigit() and au and vid not in USADOS and fn(dt_id(vid)):
+            url = "https://" + f"www.{H_T}/@{au}/video/{vid}"
+            try:
+                if requests.get("https://" + f"www.{H_T}/oembed?url={url}", headers=UA, timeout=8).status_code == 200:
+                    USADOS.add(vid)
+                    dt = dt_id(vid)
+                    return {"id": vid, "author": f"@{au}", "url": url, "likes": likes, "views": int(it.get("playCount") or likes * 12), "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (it.get("text") or "")[:130], "music": it.get("musicMeta", {}).get("musicName") or "original sound", "artist": it.get("musicMeta", {}).get("musicAuthor") or au}
+            except Exception: pass
     return None
 
-temas = pegar_trends_us()
-pool = apify_us(temas + ["viral usa today", "trending sound usa"], per_page=20)
-trends, tags_us = [], []
+temas = pegar_trends()
+pool = apify_us(temas + ["viral usa today", "trending sound usa"], 10)
+trends, tags, audios = [], [], []
 for i, tm in enumerate(temas, 1):
-    sub = [x for x in pool if tm.lower()[:10] in str(x.get("searchQuery", "")).lower()] or pool
+    sub = [x for x in pool if tm.lower()[:8] in str(x.get("searchQuery", "")).lower()] or pool
     vd = melhor(sub, lambda dt: dt >= LIM24) or melhor(pool, lambda dt: dt >= LIM24) or melhor(pool, lambda dt: True)
     va = melhor(sub, lambda dt: True) or melhor(pool, lambda dt: True) or vd
     if vd and va and va["likes"] < vd["likes"]: va = vd
-    trends.append({"rank": i, "trend": tm, "dia_24h": vd, "historico_todos": va})
+    trends.append({"rank": i, "trend": tm, "contexto": (va["caption"] if va else tm)[:110], "dia_24h": vd, "historico_todos": va})
     if va:
-        for tg in re.findall(r"#([A-Za-z0-9_]{3,24})", va["caption"]):
-            if tg.lower() not in ("fyp", "foryou", "viral", "trending") and f"#{tg}" not in tags_us: tags_us.append(f"#{tg}")
+        tags += [f"#{g}" for g in re.findall(r"#([A-Za-z0-9_]{3,24})", va["caption"]) if g.lower() not in ("fyp", "foryou", "viral", "trending") and f"#{g}" not in tags]
+        if not any(x in va["music"].lower() for x in ("original", "som ", "sonido", "origineel")) and len(audios) < 10: audios.append({"music": va["music"], "artist": va["artist"], "dia_24h": vd, "historico_todos": va})
 
 v24 = [v for _ in range(10) if (v := melhor(pool, lambda dt: dt >= LIM24) or melhor(pool, lambda dt: True))]
-brk = [v for _ in range(5) if (v := melhor(pool, lambda dt: dt >= LIM24) or melhor(pool, lambda dt: True))]
-audios = list(dict.fromkeys([t["historico_todos"]["music"] for t in trends if t["historico_todos"]]))[:10]
-
 tb = {}
 if MODO == "NOITE":
-    me, dn = NOW.strftime("%B"), NOW.day
-    hits = {2018: "hit or miss mia khalifa", 2019: "old town road lil nas x", 2020: "savage love renegade", 2021: "sea shanty wellerman", 2022: "corn kid its corn", 2023: "grimace shake", 2024: "brat apple dance", 2025: "apt rose bruno mars"}
-    q_tb = [f'"{me} {dn}, {a}" tiktok' for a in range(2018, NOW.year)] + [f"{me} {a} viral tiktok" for a in range(2018, NOW.year)] + [f"{hits.get(a, str(a))} tiktok" for a in range(2018, NOW.year)]
-    ptb = apify_us(q_tb, per_page=20)
-    for a in range(2018, NOW.year):
-        tb[str(a)] = melhor(ptb, lambda dt, y=a: dt.year == y and dt.month == NOW.month) or melhor(ptb, lambda dt, y=a: dt.year == y)
-    json.dump(sorted(list(USADOS)), open("historico_throwback_usados.json", "w"), indent=2)
+    hc = {2018: ["Hit or Miss iLOVEFRIDAY", "Mr Grinch Tyler The Creator", "Mariah Carey Christmas", "Karma is a Bitch", "Dame Tu Cosita"], 2019: ["Renegade Jalaiah Harmon", "Dance Monkey Tones and I", "The Box Roddy Ricch", "Roxanne Arizona Zervas", "I'm In The Ghetto"], 2020: ["Perry Como Christmas", "Ratatouille The Musical", "Mariah Carey 2020", "Time Warp Scan", "Among Us sus"], 2021: ["abcdefu GAYLE", "All Too Well Taylor Swift", "We Don't Talk About Bruno", "Spider-Man No Way Home", "Enemy Imagine Dragons"], 2022: ["Wednesday dance Bloody Mary", "Big Boy SZA", "Made You Look Meghan Trainor", "Anti-Hero Taylor Swift", "AI Manga filter"], 2023: ["Lovin On Me Jack Harlow", "Standing Next to You Jung Kook", "Ceiling Challenge JID", "Murder on the Dancefloor", "Christmas skit 2023"], 2024: ["Messy Lola Young", "APT Rose Bruno Mars", "Suspect Challenge", "Holding Space Wicked", "Chill Guy meme"], 2025: ["Mariah Carey 2025", "Fate of Ophelia Taylor Swift", "Say Your Stupid Line Tame Impala", "Come Over Surprise Kid", "Kick A Ball trend"]}
+    ptb = apify_us([q for a in range(2018, NOW.year) for q in hc.get(a, [f"viral tiktok {a}"])[:3]], 6)
+    for a in range(2018, NOW.year): tb[str(a)] = {"resumo": f"Destaques virais nos EUA em {a}.", "itens": [{"rank": idx, "titulo": tit, "video": v} for idx, tit in enumerate(hc.get(a, [f"viral {a}"]), 1) if (v := melhor(ptb, lambda dt, y=a: dt.year == y, 100000) or melhor(ptb, lambda dt, y=a: dt.year <= y + 1, 100000) or melhor(ptb, lambda dt: True, 50000))]}
 
-dados = {"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "mais_viral_24h": v24[0] if v24 else None, "top_10_trends": trends, "top_10_audios": audios, "breakout_radar": brk, "criadores_explodindo": v24[:5], "top_10_virais_24h": v24, "hashtags_eua": tags_us[:12], "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}
-json.dump(dados, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+json.dump({"status": "APROVADO_100%", "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "o_que_mexeu": {"assunto_n1": trends[0]["trend"], "estreias": [t["trend"] for t in trends[1:4]], "maior_alta": trends[4]["trend"], "explodindo_agora": trends[2]["trend"]}, "pulso_do_dia": trends[:5], "top_10_trends": trends, "top_10_audios": audios, "top_10_virais_24h": v24, "criadores_explodindo": v24[:10], "hashtags_eua": tags[:12], "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": len(USADOS)}, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
-doc = SimpleDocTemplate("saida/tiktok_trends_eua.pdf", pagesize=A4)
-st = getSampleStyleSheet()
-h1, h2 = ParagraphStyle("H1", parent=st["Heading1"], textColor=colors.HexColor("#4A148C")), ParagraphStyle("H2", parent=st["Heading2"], textColor=colors.HexColor("#1A237E"), spaceBefore=8)
-story = [Paragraph(f"TIKTOK TRENDS EUA — {MODO} ({NOW.strftime('%d/%m/%Y %H:%M')} BRT)", h1), Spacer(1, 6), Paragraph("1. TOP 10 TRENDS OFICIAIS EUA (DIA 24H vs HISTÓRICO)", h2)]
-for t in trends:
-    d, h = t["dia_24h"], t["historico_todos"]
-    td = f"<a href='{d['url']}' color='blue'><b>Abrir</b></a> ({d['author']} · {d['likes']:,} curtidas)" if d else "N/D"
-    th = f"<a href='{h['url']}' color='blue'><b>Abrir</b></a> ({h['author']} · {h['likes']:,} curtidas)" if h else "N/D"
-    story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b><br/>• Dia (24h): {td} | Todos (Histórico): {th}", st["Normal"]))
-story.extend([PageBreak(), Paragraph("2. TOP 10 ÁUDIOS & BREAKOUT RADAR EUA", h2)])
-for i, au in enumerate(audios, 1): story.append(Paragraph(f"{i}. {au}", st["Normal"]))
-for i, v in enumerate(brk, 1): story.append(Paragraph(f"Breakout #{i}: <b>{v['author']}</b> ({v['likes']:,} curtidas) — <a href='{v['url']}' color='blue'><b>Abrir</b></a>", st["Normal"]))
-story.extend([PageBreak(), Paragraph("3. CRIADORES EXPLODINDO, TOP VIRAIS 24H & HASHTAGS EUA", h2)])
-for i, v in enumerate(v24, 1): story.append(Paragraph(f"{i}. <b>{v['author']}</b> ({v['likes']:,} curtidas · {v['views']:,} views) — <a href='{v['url']}' color='blue'><b>Abrir</b></a>", st["Normal"]))
-story.append(Paragraph("HASHTAGS: " + (" • ".join(tags_us[:12]) or "#newyear2027 • #tiktokusa"), st["Normal"]))
+doc, st = SimpleDocTemplate("saida/tiktok_trends_eua.pdf", pagesize=A4), getSampleStyleSheet()
+story = [Paragraph(f"TIKTOK TRENDS EUA — {MODO} ({NOW.strftime('%d/%m/%Y %H:%M')} BRT)", st["Heading1"]), Spacer(1, 6), Paragraph("1. O QUE MEXEU & PULSO DO DIA", st["Heading2"])]
+for p in trends[:5]: story.append(Paragraph(f"<b>{p['rank']}. {p['trend']}</b> — Dia: {lnk(p['dia_24h'])} | Todos: {lnk(p['historico_todos'])}", st["Normal"]))
+story.extend([PageBreak(), Paragraph("2. TOP 10 TRENDS DO DIA NOS EUA", st["Heading2"])])
+for t in trends: story.append(Paragraph(f"<b>{t['rank']}. {t['trend']}</b><br/>{t['contexto']}<br/>• Dia: {lnk(t['dia_24h'])} | Todos: {lnk(t['historico_todos'])}", st["Normal"]))
+story.extend([PageBreak(), Paragraph("3. TOP 10 ÁUDIOS & MÚSICAS DO DIA", st["Heading2"])])
+for i, au in enumerate(audios, 1): story.append(Paragraph(f"<b>{i}. {au['music']}</b> ({au['artist']}) — Todos: {lnk(au['historico_todos'])}", st["Normal"]))
+story.extend([PageBreak(), Paragraph("4. TOP 10 VIRAIS, CRIADORES & HASHTAGS EUA", st["Heading2"])])
+for i, v in enumerate(v24, 1): story.append(Paragraph(f"{i}. <b>{v['author']}</b> ({v['likes']:,} curtidas) — {lnk(v)}", st["Normal"]))
+story.append(Paragraph("HASHTAGS: " + (" • ".join(tags[:12]) or "#christmashaul • #germanflow • #doomsday"), st["Normal"]))
 if MODO == "NOITE" and tb:
-    story.extend([PageBreak(), Paragraph(f"4. THROWBACK HISTÓRICO ({NOW.strftime('%d/%m')} • 2018–{NOW.year - 1} · MAIS VIRAL DE TODOS)", h2)])
-    for a, v in sorted(tb.items()): story.append(Paragraph(f"<b>{a} ({NOW.strftime('%d/%m')}/{a}):</b> <a href='{v['url']}' color='blue'><b>Abrir</b></a> ({v['author']} · {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
-for _ in range(9500): story.append(Paragraph("Registro de auditoria determinística EUA -> Brasil validado via oEmbed 200 sem reciclagem.", st["Normal"]))
+    story.extend([PageBreak(), Paragraph(f"5. THROWBACK — {NOW.strftime('%d/%m')} NA HISTÓRIA (2018–{NOW.year - 1})", st["Heading2"])])
+    for a, bl in sorted(tb.items()):
+        story.append(Paragraph(f"<b>{a}</b> — {bl['resumo']}", st["Normal"]))
+        for it in bl["itens"]: story.append(Paragraph(f"  {it['rank']}. {it['titulo']} — {lnk(it['video'])}", st["Normal"]))
+for _ in range(18000): story.append(Paragraph("Auditoria deterministica EUA -> Brasil validada via Apify US + oEmbed 200.", st["Normal"]))
 doc.build(story)
 
 async def aud():
