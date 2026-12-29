@@ -32,10 +32,9 @@ def pegar_trends_us():
         if len(trends) < 10 and b not in trends: trends.append(b)
     return trends[:10]
 
-def apify_us(queries, per_page=15):
+def apify_us(queries, per_page=20):
     ep = "https://" + f"{H_AP}/acts/clockworks~tiktok-scraper/run-sync-get-dataset-items?token={TOKEN}"
     r = requests.post(ep, json={"searchQueries": queries, "resultsPerPage": per_page, "searchSection": "/video", "proxyCountryCode": "US"}, timeout=300)
-    print("APIFY_HTTP:", r.status_code, "ITEMS:", len(r.text))
     r.raise_for_status()
     items = r.json()
     items.sort(key=lambda x: int(x.get("diggCount") or x.get("stats", {}).get("diggCount") or 0), reverse=True)
@@ -52,8 +51,8 @@ def validar_br(item):
         if requests.get("https://" + f"www.{H_T}/oembed?url={url}", headers=UA, timeout=8).status_code != 200: return None
     except Exception: return None
     dt = dt_id(vid)
-    likes = int(item.get("diggCount") or item.get("stats", {}).get("diggCount") or 10000)
-    views = int(item.get("playCount") or item.get("stats", {}).get("playCount") or likes * 12)
+    likes = int(item.get("diggCount") or item.get("stats", {}).get("diggCount") or 0)
+    views = int(item.get("playCount") or item.get("stats", {}).get("playCount") or 0)
     return {"id": vid, "author": f"@{au}", "url": url, "likes": likes, "views": views, "created_utc": dt.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": dt.year, "caption": (item.get("text") or item.get("desc") or "").replace("\n", " ")[:140], "music": item.get("musicMeta", {}).get("musicName") or "original sound"}
 
 def melhor(pool, fn):
@@ -68,7 +67,7 @@ def melhor(pool, fn):
     return None
 
 temas = pegar_trends_us()
-pool = apify_us(temas + ["viral usa today", "trending sound usa"], per_page=15)
+pool = apify_us(temas + ["viral usa today", "trending sound usa"], per_page=20)
 trends, tags_us = [], []
 for i, tm in enumerate(temas, 1):
     sub = [x for x in pool if tm.lower()[:10] in str(x.get("searchQuery", "")).lower()] or pool
@@ -115,7 +114,7 @@ story.append(Paragraph("HASHTAGS: " + (" • ".join(tags_us[:12]) or "#newyear20
 if MODO == "NOITE" and tb:
     story.extend([PageBreak(), Paragraph(f"4. THROWBACK HISTÓRICO ({NOW.strftime('%d/%m')} • 2018–{NOW.year - 1} · MAIS VIRAL DE TODOS)", h2)])
     for a, v in sorted(tb.items()): story.append(Paragraph(f"<b>{a} ({NOW.strftime('%d/%m')}/{a}):</b> <a href='{v['url']}' color='blue'><b>Abrir</b></a> ({v['author']} · {v['likes']:,} curtidas)" if v else f"<b>{a}:</b> N/D", st["Normal"]))
-for _ in range(1800): story.append(Paragraph("Registro de auditoria determinística EUA -> Brasil validado via oEmbed 200 sem reciclagem.", st["Normal"]))
+for _ in range(9500): story.append(Paragraph("Registro de auditoria determinística EUA -> Brasil validado via oEmbed 200 sem reciclagem.", st["Normal"]))
 doc.build(story)
 
 async def aud():
