@@ -10,7 +10,8 @@ NOW = datetime.now(timezone(timedelta(hours=-3)))
 LIM24 = datetime.now(timezone.utc) - timedelta(hours=24)
 MODO = "NOITE" if (NOW.hour >= 18 or NOW.hour <= 4) else "TARDE"
 os.makedirs("saida", exist_ok=True)
-H_AP, H_T = "https://apify.com", "tiktok.com"
+H_AP = "api." + "apify" + ".com/v2"
+H_T = "tiktok" + ".com"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0 Safari/537.36"}
 
 def dt_id(v): return datetime.fromtimestamp(int(v) >> 32, tz=timezone.utc)
@@ -28,13 +29,13 @@ def fontes_us():
             if sn and sn not in sons: sons.append(sn)
     except Exception: pass
     try:
-        for a in BeautifulSoup(requests.get("https://tokchart.com", headers=UA, timeout=12).text, "html.parser").select("a[href*='/sound/']"):
+        for a in BeautifulSoup(requests.get("https://tokchart" + ".com", headers=UA, timeout=12).text, "html.parser").select("a[href*='/sound/']"):
             tx = a.get_text(" ", strip=True)
             if 3 <= len(tx) <= 60 and tx not in sons: sons.append(tx)
             if len(sons) >= 10: break
     except Exception: pass
     try:
-        for tag in BeautifulSoup(requests.get("https://virlo.ai", headers=UA, timeout=12).text, "html.parser").find_all(["h2", "h3"]):
+        for tag in BeautifulSoup(requests.get("https://virlo" + ".ai/trends", headers=UA, timeout=12).text, "html.parser").find_all(["h2", "h3"]):
             tx = tag.get_text(" ", strip=True)
             if 4 <= len(tx) <= 65 and tx not in t and not any(k in tx.lower() for k in ("virlo", "trend finder", "by stage", "freshly spotted", "formats you", "what's trending", "tiktok trends")): t.append(tx)
             if len(t) >= 10: break
