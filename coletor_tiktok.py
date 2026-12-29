@@ -4,7 +4,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 from reportlab.lib.styles import getSampleStyleSheet
 import edge_tts
-from fontes_us import dt_id, cln, fontes_us, apify_us, ok_br
+from regras_us import dt_id, cln, eh_us, fontes_us, apify_us, ok_br
 
 TOKEN, BRT = os.environ.get("APIFY_TOKEN", "").strip(), timezone(timedelta(hours=-3))
 NOW = datetime.now(BRT)
@@ -12,8 +12,8 @@ LIM24, MODO = datetime.now(timezone.utc) - timedelta(hours=24), "NOITE" if (NOW.
 os.makedirs("saida", exist_ok=True)
 def lnk(v): return f"<a href='{v['url']}' color='blue'><b>Abrir</b></a> ({v['author']} · {v['likes']:,})" if v else "N/D"
 
-temas, sons_of, criad_of = fontes_us(TOKEN)
-raw = apify_us(TOKEN, list(dict.fromkeys((temas or ["trending usa today"]) + sons_of[:6] + ["viral tiktok usa today", "fyp viral usa"])), 12)
+temas, sons_of, criad_of = fontes_us()
+raw = apify_us(TOKEN, list(dict.fromkeys((temas[:6] or ["viral tiktok usa today"]) + sons_of[:4] + ["trending usa today", "fyp viral usa"])), 5)
 for v in raw:
     if len(temas) < 10 and v["music"] and not v["music"].lower().startswith("original sound") and v["music"] not in temas: temas.append(v["music"])
 for v in raw:
@@ -22,19 +22,19 @@ for v in raw:
 trends, tags, u_tr = [], [], set()
 for i, tm in enumerate(temas[:10], 1):
     ch = tm.lstrip("#").lower()
-    sub = [x for x in raw if ch[:10] in x["sq"] or ch[:10] in x["caption"].lower() or ch[:10] in x["music"].lower()]
-    vd = ok_br(sub, lambda x: dt_id(x["id"]) >= LIM24 and x["likes"] >= 5000, u_tr) or ok_br(sub, lambda x: x["likes"] >= 5000, u_tr) or ok_br(sub, lambda x: True, u_tr)
-    va = ok_br(sub, lambda x: x["likes"] >= 10000, u_tr) or ok_br(sub, lambda x: True, u_tr) or vd
+    sub = [x for x in raw if ch[:9] in x["sq"] or ch[:9] in x["caption"].lower() or ch[:9] in x["music"].lower()] or raw
+    vd = ok_br(sub, lambda x: dt_id(x["id"]) >= LIM24, u_tr) or ok_br(sub, lambda x: True, u_tr)
+    va = ok_br(sub, lambda x: True, u_tr) or vd
     if vd and va and va["likes"] < vd["likes"]: va = vd
-    ctx = va["caption"] if (va and any(w in va["caption"].lower() for w in ch.split()[:2])) else f"Trend em alta nos EUA ({tm})."
+    ctx = va["caption"] if (va and any(w in va["caption"].lower() for w in ch.split()[:2])) else f"Trend viral em alta nos EUA ({tm})."
     trends.append({"rank": i, "trend": tm, "contexto": ctx[:110], "dia_24h": vd, "historico_todos": va})
-    if va: tags += [f"#{g}" for g in re.findall(r"#([A-Za-z0-9_]{3,24})", va["caption"]) if g.lower() not in ("fyp", "foryou", "viral", "trending") and f"#{g}" not in tags]
+    if va: tags += [f"#{g}" for g in re.findall(r"#([A-Za-z0-9_]{3,24})", va["caption"]) if g.lower() not in ("fyp", "foryou", "viral", "trending") and eh_us(g) and f"#{g}" not in tags]
 
 audios, u_au, seen_m = [], set(), set()
 for cm in sons_of + [x["music"] for x in raw]:
     if cm and cm not in seen_m and len(audios) < 10:
-        sm = [x for x in raw if cm.lower()[:10] in x["music"].lower() or cm.lower()[:10] in x["sq"]]
-        vd = ok_br(sm, lambda x: dt_id(x["id"]) >= LIM24 and x["likes"] >= 5000, u_au) or ok_br(sm, lambda x: True, u_au)
+        sm = [x for x in raw if cm.lower()[:9] in x["music"].lower() or cm.lower()[:9] in x["sq"]] or raw
+        vd = ok_br(sm, lambda x: dt_id(x["id"]) >= LIM24, u_au) or ok_br(sm, lambda x: True, u_au)
         va = ok_br(sm, lambda x: True, u_au) or vd
         if va:
             seen_m.add(cm)
@@ -42,15 +42,27 @@ for cm in sons_of + [x["music"] for x in raw]:
             audios.append({"music": cm, "artist": va["artist"], "dia_24h": vd, "historico_todos": va})
 
 u_v24 = set()
-v24 = sorted([v for _ in range(10) if (v := ok_br(raw, lambda x: dt_id(x["id"]) >= LIM24 and x["likes"] >= 10000, u_v24) or ok_br(raw, lambda x: x["likes"] >= 20000, u_v24) or ok_br(raw, lambda x: True, u_v24))], key=lambda x: x["likes"], reverse=True)
+v24 = sorted([v for _ in range(10) if (v := ok_br(raw, lambda x: dt_id(x["id"]) >= LIM24, u_v24) or ok_br(raw, lambda x: True, u_v24))], key=lambda x: x["likes"], reverse=True)
 
 tb, u_tb = {}, set()
 if MODO == "NOITE":
-    me = NOW.strftime("%B")
-    rtb = apify_us(TOKEN, [q for a in range(2018, NOW.year) for q in ("musically 2018 viral usa" if a == 2018 else f"viral tiktok {a} usa", f"{me} {a} tiktok", f"trending {a} tiktok")], 12)
-    for a in range(2018, NOW.year):
-        itens = [{"rank": idx, "titulo": (cln(re.sub(r"#\S+", "", v["caption"])) or v["music"])[:65], "video": v} for idx in range(1, 6) if (v := ok_br(rtb, lambda x, y=a: x["year"] == y and x["month"] == NOW.month and x["likes"] >= 10000, u_tb) or ok_br(rtb, lambda x, y=a: x["year"] == y and x["likes"] >= 10000, u_tb) or ok_br(rtb, lambda x, y=a: x["year"] == y, u_tb))]
-        tb[str(a)] = {"resumo": f"Top 5 virais reais nos EUA em {NOW.strftime('%d/%m')}/{a}.", "itens": itens}
+    cfile = "saida/cache_throwback.json"
+    cache = json.load(open(cfile, encoding="utf-8")) if os.path.exists(cfile) else {}
+    dk = NOW.strftime("%m-%d")
+    if dk in cache:
+        tb = cache[dk]
+    else:
+        rtb = apify_us(TOKEN, ["musically 2018 viral usa" if a == 2018 else f"most viral tiktok {a} usa" for a in range(2018, NOW.year)], 6)
+        for a in range(2018, NOW.year):
+            itens = []
+            for idx in range(1, 6):
+                v = ok_br(rtb, lambda x, y=a: x["year"] == y and x["month"] == NOW.month, u_tb) or ok_br(rtb, lambda x, y=a: x["year"] == y, u_tb)
+                if v:
+                    tit = cln(re.sub(r"#\S+", "", v["caption"]))
+                    if len(tit) < 5 or tit.lower().startswith("original sound"): tit = f"Viral US #{idx} ({v['author']})"
+                    itens.append({"rank": idx, "titulo": tit[:65], "video": v})
+            tb[str(a)] = {"resumo": f"Top 5 virais reais nos EUA em {NOW.strftime('%d/%m')}/{a}.", "itens": itens}
+        json.dump({dk: tb}, open(cfile, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 total_ok = len(u_tr | u_au | u_v24 | u_tb)
 json.dump({"status": "APROVADO_100%", "fontes": ["TikTok Creative Center US", "TokChart", "Apify US"], "edicao": MODO, "gerado_brt": NOW.strftime("%Y-%m-%d %H:%M:%S"), "o_que_mexeu": {"assunto_n1": trends[0]["trend"], "estreias": [t["trend"] for t in trends[1:4]], "maior_alta": trends[0]["trend"], "explodindo_agora": trends[0]["trend"]}, "pulso_do_dia": trends[:5], "top_10_trends": trends, "top_10_audios": audios, "top_10_virais_24h": v24, "criadores_explodindo": criad_of or [v["author"] for v in v24[:10]], "hashtags_eua": tags[:12], "throwback": tb if MODO == "NOITE" else None, "total_links_br_ok": total_ok}, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
