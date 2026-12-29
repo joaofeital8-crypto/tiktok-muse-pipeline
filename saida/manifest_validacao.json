@@ -1,83 +1,91 @@
 {
   "data_us": "28/12/2026",
-  "total_links_br_ok": 38,
-  "links_unicos": 38,
-  "pdf_bytes": 12741,
-  "mp3_pt_bytes": 1123200,
-  "mp3_en_bytes": 1238976,
+  "total_links_br_ok": 14,
+  "links_unicos": 14,
+  "pdf_bytes": 12993,
+  "mp3_pt_bytes": 1245024,
+  "mp3_en_bytes": 1360368,
   "artefato_coleta": "saida/coleta_bruta_validada.json",
   "links": [
     {
-      "url": "https://www.tiktok.com/@damilkbag/video/7724305916568276237",
+      "url": "https://www.tiktok.com/@naturewu/video/7721523762637589773",
       "status": 200,
-      "author": "damilkbag",
-      "likes": 337020,
+      "author": "naturewu",
+      "likes": 6271011,
       "year": 2026,
-      "date_us": "28/12/2026"
+      "date_us": "20/12/2026"
     },
     {
-      "url": "https://www.tiktok.com/@cam41373/video/7724364700636564750",
+      "url": "https://www.tiktok.com/@oliveconnertyy/video/7697763374817496334",
       "status": 200,
-      "author": "cam41373",
-      "likes": 101951,
+      "author": "oliveconnertyy",
+      "likes": 2601325,
       "year": 2026,
-      "date_us": "28/12/2026"
+      "date_us": "17/10/2026"
     },
     {
-      "url": "https://www.tiktok.com/@shellatarot.6/video/7724316868550331679",
+      "url": "https://www.tiktok.com/@qz1nn/video/7721157734745394438",
       "status": 200,
-      "author": "shellatarot.6",
-      "likes": 57365,
+      "author": "qz1nn",
+      "likes": 274784,
       "year": 2026,
-      "date_us": "28/12/2026"
+      "date_us": "19/12/2026"
     },
     {
-      "url": "https://www.tiktok.com/@tanzer/video/7724409973924564255",
+      "url": "https://www.tiktok.com/@stefff_2002/video/7721945687587294494",
       "status": 200,
-      "author": "tanzer",
-      "likes": 45204,
+      "author": "stefff_2002",
+      "likes": 232837,
       "year": 2026,
-      "date_us": "28/12/2026"
+      "date_us": "21/12/2026"
     },
     {
-      "url": "https://www.tiktok.com/@dagoatofallyalll/video/7724484839327501599",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "dagoatofallyalll",
-      "likes": 26835,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "28/12/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@mostafa.jan71/video/7715927961681054994",
+      "url": "https://www.tiktok.com/@madelynlovesu.xo/video/7709944345402690830",
       "status": 200,
-      "author": "mostafa.jan71",
-      "likes": 24227,
+      "author": "madelynlovesu.xo",
+      "likes": 200104,
       "year": 2026,
-      "date_us": "05/12/2026"
+      "date_us": "19/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@desireecase0/video/7724294533680352525",
+      "url": "https://www.tiktok.com/@iloveweed42000000/video/7711504152676912415",
       "status": 200,
-      "author": "desireecase0",
-      "likes": 15291,
+      "author": "iloveweed42000000",
+      "likes": 130770,
       "year": 2026,
-      "date_us": "28/12/2026"
+      "date_us": "23/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@mr.jhon0168/video/7720472565940047126",
+      "url": "https://www.tiktok.com/@usatravelvideo0/video/7695778937867193630",
       "status": 200,
-      "author": "mr.jhon0168",
-      "likes": 3582,
+      "author": "usatravelvideo0",
+      "likes": 124940,
       "year": 2026,
-      "date_us": "17/12/2026"
+      "date_us": "12/10/2026"
     },
     {
-      "url": "https://www.tiktok.com/@aicretor08/video/7724540286885580046",
+      "url": "https://www.tiktok.com/@lliw310/video/7710302176811224322",
       "status": 200,
-      "author": "aicretor08",
-      "likes": 10,
+      "author": "lliw310",
+      "likes": 57700,
       "year": 2026,
-      "date_us": "28/12/2026"
+      "date_us": "20/11/2026"
+    },
+    {
+      "url": "https://www.tiktok.com/@united.states.kin90/video/7714597600736906527",
+      "status": 200,
+      "author": "united.states.kin90",
+      "likes": 10382,
+      "year": 2026,
+      "date_us": "02/12/2026"
     },
     {
       "url": "https://www.tiktok.com/@turbotax/video/7715479227251870990",
@@ -88,228 +96,220 @@
       "date_us": "04/12/2026"
     },
     {
-      "url": "https://www.tiktok.com/@21096794iw3/video/7714245936309996830",
+      "url": "https://www.tiktok.com/@easyrecipe_cookin5/video/7718817568173133070",
       "status": 200,
-      "author": "21096794iw3",
-      "likes": 203417,
+      "author": "easyrecipe_cookin5",
+      "likes": 1450,
       "year": 2026,
-      "date_us": "01/12/2026"
+      "date_us": "13/12/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@loungefly/video/7701371346479107342",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "loungefly",
+      "likes": 7,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "27/10/2026"
     },
     {
-      "url": "https://www.tiktok.com/@oluwaseyi100/video/7709871709834186015",
+      "url": "https://www.tiktok.com/@turbotax/video/7714829782189427982",
       "status": 200,
-      "author": "oluwaseyi100",
-      "likes": 8017,
+      "author": "turbotax",
+      "likes": 7,
       "year": 2026,
-      "date_us": "19/11/2026"
+      "date_us": "02/12/2026"
     },
     {
-      "url": "https://www.tiktok.com/@gnc7l/video/7706291094740372758",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "gnc7l",
-      "likes": 897570,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "09/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     },
     {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "url": "https://www.tiktok.com/@dariusmonroe_/video/7706506398175169806",
       "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
+      "author": "dariusmonroe_",
+      "likes": 216506,
       "year": 2026,
-      "date_us": "29/11/2026"
-    },
-    {
-      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
-      "status": 200,
-      "author": "jexario",
-      "likes": 1935261,
-      "year": 2026,
-      "date_us": "29/11/2026"
+      "date_us": "10/11/2026"
     }
   ]
 }
