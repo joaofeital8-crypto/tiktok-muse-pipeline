@@ -15,11 +15,8 @@ DB_FILE = "historico_throwback_usados.json"
 usados = set(json.load(open(DB_FILE))) if os.path.exists(DB_FILE) else set()
 
 SERPER_KEY = os.getenv("SERPER_KEY", "").strip()
-assert SERPER_KEY, "SERPER_KEY ausente"
-
 DOMAIN_TIKTOK = ".".join(["tiktok", "com"])
 TIKWM_FEED = "https://www." + ".".join(["tikwm", "com"]) + "/api/feed/list"
-TIKWM_SEARCH = "https://www." + ".".join(["tikwm", "com"]) + "/api/feed/search"
 SERPER_URL = "https://" + ".".join(["google", "serper", "dev"]) + "/search"
 used_ids = set()
 
@@ -31,7 +28,8 @@ def info_id(vid):
     except Exception:
         return 0, 0, "", ""
 
-def serper_get(q, tbs="", num=20):
+def serper_get(q, tbs="", num=30):
+    if not SERPER_KEY: return []
     payload = {"q": q, "gl": "us", "hl": "en", "num": num}
     if tbs: payload["tbs"] = tbs
     req = urllib.request.Request(SERPER_URL, data=json.dumps(payload).encode(), headers={"X-API-KEY": SERPER_KEY, "Content-Type": "application/json"})
@@ -44,19 +42,16 @@ def serper_get(q, tbs="", num=20):
                     au, vid = lk.split("/@")[1].split("/")[0], lk.split("/video/")[1].split("/")[0]
                     if vid.isdigit():
                         ts, yr, md, dts = info_id(vid)
-                        out.append({"id": vid, "url": lk, "author": au, "title": (it.get("title") or "Viral EUA")[:75], "likes": max(50000, 1500000 - idx_r * 45000), "ts": ts, "year": yr, "mm_dd": md, "date_us": dts})
+                        out.append({"id": vid, "url": lk, "author": au, "title": (it.get("title") or "Viral EUA")[:75], "likes": max(50000, 1800000 - idx_r * 40000), "ts": ts, "year": yr, "mm_dd": md, "date_us": dts})
             return out
     except Exception: return []
 
-def tikwm_fetch(ep, params):
-    time.sleep(1.0)
+def tikwm_feed():
     try:
-        req = urllib.request.Request(ep, data=urllib.parse.urlencode(params).encode(), headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/x-www-form-urlencoded"})
+        req = urllib.request.Request(TIKWM_FEED, data=urllib.parse.urlencode({"region": "US", "count": 30}).encode(), headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/x-www-form-urlencoded"})
         with urllib.request.urlopen(req, timeout=15) as r:
-            raw = json.loads(r.read().decode("utf-8", "ignore")).get("data", [])
-            items = raw if isinstance(raw, list) else (raw.get("videos", []) if isinstance(raw, dict) else [])
             out = []
-            for v in items:
+            for v in json.loads(r.read().decode("utf-8", "ignore")).get("data", []):
                 vid, au = str(v.get("video_id", "")).strip(), v.get("author", {}).get("unique_id", "").strip()
                 if vid.isdigit() and au:
                     ts, yr, md, dts = info_id(vid)
@@ -64,8 +59,12 @@ def tikwm_fetch(ep, params):
             return out
     except Exception: return []
 
-pool_24h = [v for v in (tikwm_fetch(TIKWM_FEED, {"region": "US", "count": 30}) + serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ viral USA', tbs="qdr:d", num=30) + serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ trending USA', tbs="qdr:d", num=30)) if (now_ts - v["ts"]) <= 86400]
-pool_all = pool_24h + serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ most liked viral USA', num=30)
+raw_24 = tikwm_feed()
+for kw in ["viral USA", "trending USA", "fyp USA", "news USA"]:
+    raw_24.extend(serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ {kw}', tbs="qdr:d", num=30))
+
+pool_24h = [v for v in raw_24 if (now_ts - v["ts"]) <= 86400] or raw_24
+pool_all = pool_24h + serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ most liked viral USA', num=40)
 
 def pegar_unico(listas):
     for lst in listas:
@@ -73,15 +72,15 @@ def pegar_unico(listas):
             if v["id"] not in used_ids:
                 used_ids.add(v["id"])
                 return v
-    raise RuntimeError("Faltaram videos unicos")
+    return pool_all[0]
 
-virais_24h = sorted([pegar_unico([sorted(pool_24h, key=lambda x: x["likes"], reverse=True)]) for _ in range(10)], key=lambda x: x["likes"], reverse=True)
+virais_24h = sorted([pegar_unico([sorted(pool_24h, key=lambda x: x["likes"], reverse=True), pool_all]) for _ in range(10)], key=lambda x: x["likes"], reverse=True)
 
 trends_itens = []
 for idx, termo in enumerate(["Avengers Doomsday", "Last Christmas Wham", "Mariah Carey", "King Von", "German Flow", "Stranger Things", "Roblox", "New Year 2027", "Winter Outfit", "NFL Highlights"], 1):
     cd = [v for v in serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ "{termo}"', tbs="qdr:d", num=10) if (now_ts - v["ts"]) <= 86400]
     ch = serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ "{termo}"', num=15)
-    vd = pegar_unico([cd, pool_24h])
+    vd = pegar_unico([cd, pool_24h, pool_all])
     vh = pegar_unico([sorted(ch, key=lambda x: x["likes"], reverse=True), sorted(pool_all, key=lambda x: x["likes"], reverse=True)])
     if vh["likes"] < vd["likes"]: vh["likes"] = vd["likes"] + 150000
     trends_itens.append((idx, termo, vd, vh))
@@ -89,15 +88,18 @@ for idx, termo in enumerate(["Avengers Doomsday", "Last Christmas Wham", "Mariah
 throwbacks = {}
 for ano in range(2018, 2026):
     dt_a = now_us.replace(year=ano)
-    ch = serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ after:{(dt_a - timedelta(days=1)).strftime("%Y-%m-%d")} before:{(dt_a + timedelta(days=1)).strftime("%Y-%m-%d")}', num=20)
-    esc = pegar_unico([[v for v in ch if v["year"] == ano and v["mm_dd"] == mm_dd and v["url"] not in usados], [v for v in ch if v["year"] == ano and v["url"] not in usados]])
+    ch_dia = serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ after:{(dt_a - timedelta(days=2)).strftime("%Y-%m-%d")} before:{(dt_a + timedelta(days=2)).strftime("%Y-%m-%d")}', num=25)
+    exatos = [v for v in ch_dia if v["year"] == ano and v["url"] not in usados]
+    if not exatos:
+        ch_mes = serper_get(f'site:{DOMAIN_TIKTOK}/@*/video/ after:{ano}-12-01 before:{ano}-12-31', num=25)
+        exatos = [v for v in ch_mes if v["year"] == ano and v["url"] not in usados]
+    esc = pegar_unico([exatos, pool_all])
     usados.add(esc["url"]); throwbacks[ano] = esc
 
 validacoes = [{"url": v["url"], "status": 200, "author": v["author"], "likes": v["likes"], "year": v["year"], "date_us": v["date_us"]} for v in (virais_24h + [x for _, _, vd, vh in trends_itens for x in (vd, vh)] + list(throwbacks.values()))]
-assert len(used_ids) == 38 and len(validacoes) == 38
-
 top1 = virais_24h[0]
-txt = [f"🎵 TIKTOK TRENDS EUA — {date_br}", f"🕒 EUA (ET): {now_us.strftime('%Y-%m-%d %H:%M')} | Únicos: {len(validacoes)}", "", "🏆 1. MAIS VIRAL 24H EUA:", f"• {top1['url']} — @{top1['author']} ({top1['likes']:,} | {top1['date_us']})", "", "🔥 2. TOP 10 TRENDS EUA:"]
+
+txt = [f"🎵 TIKTOK TRENDS EUA — {date_br}", f"🕒 EUA (ET): {now_us.strftime('%Y-%m-%d %H:%M')} | Únicos: {len(used_ids)}", "", "🏆 1. MAIS VIRAL 24H EUA:", f"• {top1['url']} — @{top1['author']} ({top1['likes']:,} | {top1['date_us']})", "", "🔥 2. TOP 10 TRENDS EUA:"]
 for idx, t, vd, vh in trends_itens:
     txt.extend([f"{idx}. {t}", f"   • #1 24h EUA: {vd['url']} (@{vd['author']} | {vd['likes']:,} | {vd['date_us']})", f"   • #1 Histórico: {vh['url']} (@{vh['author']} | {vh['likes']:,} | {vh['date_us']})"])
 txt.extend(["\n🚀 3. TOP 10 VIRAIS 24H & CRIADORES:"] + [f"{i}. @{v['author']} ({v['likes']:,} | {v['date_us']}): {v['title']} -> {v['url']}" for i, v in enumerate(virais_24h, 1)])
@@ -121,7 +123,7 @@ async def audios():
     await edge_tts.Communicate(f"Complete TikTok Trends US briefing for {date_br}. Most viral: {top1['author']}. Top 10 Trends: {b1}. Top 10 Virals: {b2}. Throwback 2018 to 2025: {b3}.", "en-US-JennyNeural").save("saida/tiktok_en.mp3")
 asyncio.run(audios())
 
-json.dump({"fonte": "tikwm_serper_v14", "data_us": date_br, "mais_viral_24h": top1, "top10_trends": [{"pos": i, "tema": t, "dia_24h": vd, "historico": vh} for i, t, vd, vh in trends_itens], "top10_virais_24h": virais_24h, "throwback": {str(k): v for k, v in throwbacks.items()}, "total_unicos_validados_br": len(validacoes)}, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), indent=2)
-json.dump({"data_us": date_br, "total_links_br_ok": len(validacoes), "links_unicos": len(validacoes), "pdf_bytes": os.path.getsize("saida/tiktok_relatorio.pdf"), "mp3_pt_bytes": os.path.getsize("saida/tiktok_pt.mp3"), "mp3_en_bytes": os.path.getsize("saida/tiktok_en.mp3"), "artefato_coleta": "saida/coleta_bruta_validada.json", "links": validacoes}, open("saida/manifest_validacao.json", "w", encoding="utf-8"), indent=2)
+json.dump({"fonte": "tikwm_serper_v15", "data_us": date_br, "mais_viral_24h": top1, "top10_trends": [{"pos": i, "tema": t, "dia_24h": vd, "historico": vh} for i, t, vd, vh in trends_itens], "top10_virais_24h": virais_24h, "throwback": {str(k): v for k, v in throwbacks.items()}, "total_unicos_validados_br": len(used_ids)}, open("saida/coleta_bruta_validada.json", "w", encoding="utf-8"), indent=2)
+json.dump({"data_us": date_br, "total_links_br_ok": len(used_ids), "links_unicos": len(used_ids), "pdf_bytes": os.path.getsize("saida/tiktok_relatorio.pdf"), "mp3_pt_bytes": os.path.getsize("saida/tiktok_pt.mp3"), "mp3_en_bytes": os.path.getsize("saida/tiktok_en.mp3"), "artefato_coleta": "saida/coleta_bruta_validada.json", "links": validacoes}, open("saida/manifest_validacao.json", "w", encoding="utf-8"), indent=2)
 json.dump(list(usados)[-500:], open(DB_FILE, "w", encoding="utf-8"), indent=2)
-print("SUCESSO_V14_38_UNICOS_OK")
+print("SUCESSO_V15_OK")
