@@ -1,0 +1,6 @@
+file '/home/runner/work/tiktok-muse-pipeline/tiktok-muse-pipeline/saida/v_pt_3.mp3'
+file '/home/runner/work/tiktok-muse-pipeline/tiktok-muse-pipeline/saida/c_3.mp3'
+file '/home/runner/work/tiktok-muse-pipeline/tiktok-muse-pipeline/saida/v_pt_2.mp3'
+file '/home/runner/work/tiktok-muse-pipeline/tiktok-muse-pipeline/saida/c_2.mp3'
+file '/home/runner/work/tiktok-muse-pipeline/tiktok-muse-pipeline/saida/v_pt_1.mp3'
+file '/home/runner/work/tiktok-muse-pipeline/tiktok-muse-pipeline/saida/c_1.mp3'
