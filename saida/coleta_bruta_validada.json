@@ -1,259 +1,480 @@
 {
-  "fonte": "tikwm_us_bitshift_audit",
+  "fonte": "tikwm_serper_v13",
   "data_us": "28/12/2026",
-  "total_unicos": 36,
-  "itens": [
+  "mais_viral_24h": {
+    "id": "7724305916568276237",
+    "url": "https://www.tiktok.com/@damilkbag/video/7724305916568276237",
+    "author": "damilkbag",
+    "title": "please blow up bro #fyp #viral #Cuba #unitedstates #funny ",
+    "likes": 337020,
+    "ts": 1798455118,
+    "year": 2026,
+    "mm_dd": "12-28",
+    "date_us": "28/12/2026"
+  },
+  "top10_trends": [
     {
-      "url": "https://www.tiktok.com/@ishowspeed/video/7720669020256554254",
-      "status": 200,
-      "author": "ishowspeed",
-      "likes": 16011619,
-      "year": 2026
+      "pos": 1,
+      "tema": "Avengers Doomsday",
+      "dia_24h": {
+        "id": "7714245936309996830",
+        "url": "https://www.tiktok.com/@21096794iw3/video/7714245936309996830",
+        "author": "21096794iw3",
+        "title": "#10000Cuts ",
+        "likes": 203417,
+        "ts": 1796112846,
+        "year": 2026,
+        "mm_dd": "12-01",
+        "date_us": "01/12/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@unclejimbo.vr/video/7710990327909256479",
-      "status": 200,
-      "author": "unclejimbo.vr",
-      "likes": 8452724,
-      "year": 2026
+      "pos": 2,
+      "tema": "Last Christmas Wham",
+      "dia_24h": {
+        "id": "7709871709834186015",
+        "url": "https://www.tiktok.com/@oluwaseyi100/video/7709871709834186015",
+        "author": "oluwaseyi100",
+        "title": "Message of Encouragement Sometimes what we call a delay is actually God\u2019s p",
+        "likes": 8017,
+        "ts": 1795094392,
+        "year": 2026,
+        "mm_dd": "11-19",
+        "date_us": "19/11/2026"
+      },
+      "historico": {
+        "id": "7706291094740372758",
+        "url": "https://www.tiktok.com/@gnc7l/video/7706291094740372758",
+        "author": "gnc7l",
+        "title": "ariana's new haircut >>> || #gnc7l #arianagrande #arianagrandeedit #edit  f",
+        "likes": 897570,
+        "ts": 1794260715,
+        "year": 2026,
+        "mm_dd": "11-09",
+        "date_us": "09/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@little_lemon148/video/7723843604958989582",
-      "status": 200,
-      "author": "little_lemon148",
-      "likes": 8225009,
-      "year": 2026
+      "pos": 3,
+      "tema": "Mariah Carey",
+      "dia_24h": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@1foreignnn/video/7707209017898192158",
-      "status": 200,
-      "author": "1foreignnn",
-      "likes": 5072607,
-      "year": 2026
+      "pos": 4,
+      "tema": "King Von",
+      "dia_24h": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@vladkreii/video/7724206792405798157",
-      "status": 200,
-      "author": "vladkreii",
-      "likes": 4063534,
-      "year": 2026
+      "pos": 5,
+      "tema": "German Flow",
+      "dia_24h": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@wellbu.trin/video/7709618723312733471",
-      "status": 200,
-      "author": "wellbu.trin",
-      "likes": 3409202,
-      "year": 2026
+      "pos": 6,
+      "tema": "Stranger Things",
+      "dia_24h": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@qz1nn/video/7715556447043538183",
-      "status": 200,
-      "author": "qz1nn",
-      "likes": 3362357,
-      "year": 2026
+      "pos": 7,
+      "tema": "Roblox",
+      "dia_24h": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@ledblocks/video/7719298368018713869",
-      "status": 200,
-      "author": "ledblocks",
-      "likes": 3188786,
-      "year": 2026
+      "pos": 8,
+      "tema": "New Year 2027",
+      "dia_24h": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@cassidycarol0/video/7721231807131159839",
-      "status": 200,
-      "author": "cassidycarol0",
-      "likes": 2938272,
-      "year": 2026
+      "pos": 9,
+      "tema": "Winter Outfit",
+      "dia_24h": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     },
     {
-      "url": "https://www.tiktok.com/@sabihaaa.xo/video/7723242273491733799",
-      "status": 200,
-      "author": "sabihaaa.xo",
-      "likes": 2349399,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@elizabethpenaa/video/7716729855009639694",
-      "status": 200,
-      "author": "elizabethpenaa",
-      "likes": 1870907,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@missoneil/video/7717040279215164703",
-      "status": 200,
-      "author": "missoneil",
-      "likes": 1428288,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@mhuynngc8312/video/7723449774178979103",
-      "status": 200,
-      "author": "mhuynngc8312",
-      "likes": 1381352,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@kaitlynlagon1/video/7722215778946125070",
-      "status": 200,
-      "author": "kaitlynlagon1",
-      "likes": 1191743,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@user3324291566156/video/7721889932104502548",
-      "status": 200,
-      "author": "user3324291566156",
-      "likes": 878770,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@larobenz/video/7723401757002304799",
-      "status": 200,
-      "author": "larobenz",
-      "likes": 742511,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@pinkblogz/video/7692848527759756552",
-      "status": 200,
-      "author": "pinkblogz",
-      "likes": 619573,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@.dopegirldiaries161/video/7695533358062849311",
-      "status": 200,
-      "author": ".dopegirldiaries161",
-      "likes": 500558,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@vegalot1/video/7719911274783477023",
-      "status": 200,
-      "author": "vegalot1",
-      "likes": 437989,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@matildepagano_/video/7706919309779422496",
-      "status": 200,
-      "author": "matildepagano_",
-      "likes": 437957,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@quammenhammarlund/video/7709816231267781918",
-      "status": 200,
-      "author": "quammenhammarlund",
-      "likes": 245982,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@stefff_2002/video/7721945687587294494",
-      "status": 200,
-      "author": "stefff_2002",
-      "likes": 231566,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@josueroofing01/video/7704172375016885535",
-      "status": 200,
-      "author": "josueroofing01",
-      "likes": 222541,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@madelynlovesu.xo/video/7709944345402690830",
-      "status": 200,
-      "author": "madelynlovesu.xo",
-      "likes": 199922,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@user852640546513/video/7691786105586208032",
-      "status": 200,
-      "author": "user852640546513",
-      "likes": 192497,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@viajero_tony1/video/7702121142470872350",
-      "status": 200,
-      "author": "viajero_tony1",
-      "likes": 175614,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@lorixasiaa/video/7719702985814658318",
-      "status": 200,
-      "author": "lorixasiaa",
-      "likes": 171094,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@6eed3bef/video/7723630371476131102",
-      "status": 200,
-      "author": "6eed3bef",
-      "likes": 166697,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@kaylee.marina/video/7724418409315847438",
-      "status": 200,
-      "author": "kaylee.marina",
-      "likes": 154917,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@kiara.calcano/video/7724450937586076942",
-      "status": 200,
-      "author": "kiara.calcano",
-      "likes": 117496,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@sumtrollniyah/video/7715241269152189726",
-      "status": 200,
-      "author": "sumtrollniyah",
-      "likes": 81515,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@ezjie51/video/7723741253669539086",
-      "status": 200,
-      "author": "ezjie51",
-      "likes": 75447,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@ahmirtanoli_0/video/7707098701117787405",
-      "status": 200,
-      "author": "ahmirtanoli_0",
-      "likes": 74449,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@biskup32/video/7724362940257750303",
-      "status": 200,
-      "author": "biskup32",
-      "likes": 68482,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@dawn_flaherty/video/7711123375539637518",
-      "status": 200,
-      "author": "dawn_flaherty",
-      "likes": 66061,
-      "year": 2026
-    },
-    {
-      "url": "https://www.tiktok.com/@lliw310/video/7710302176811224322",
-      "status": 200,
-      "author": "lliw310",
-      "likes": 57690,
-      "year": 2026
+      "pos": 10,
+      "tema": "NFL Highlights",
+      "dia_24h": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      },
+      "historico": {
+        "id": "7713613867498130721",
+        "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+        "author": "jexario",
+        "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+        "likes": 1935261,
+        "ts": 1795965681,
+        "year": 2026,
+        "mm_dd": "11-29",
+        "date_us": "29/11/2026"
+      }
     }
-  ]
+  ],
+  "top10_virais_24h": [
+    {
+      "id": "7724305916568276237",
+      "url": "https://www.tiktok.com/@damilkbag/video/7724305916568276237",
+      "author": "damilkbag",
+      "title": "please blow up bro #fyp #viral #Cuba #unitedstates #funny ",
+      "likes": 337020,
+      "ts": 1798455118,
+      "year": 2026,
+      "mm_dd": "12-28",
+      "date_us": "28/12/2026"
+    },
+    {
+      "id": "7724364700636564750",
+      "url": "https://www.tiktok.com/@cam41373/video/7724364700636564750",
+      "author": "cam41373",
+      "title": "#CapCut ",
+      "likes": 101951,
+      "ts": 1798468805,
+      "year": 2026,
+      "mm_dd": "12-28",
+      "date_us": "28/12/2026"
+    },
+    {
+      "id": "7724316868550331679",
+      "url": "https://www.tiktok.com/@shellatarot.6/video/7724316868550331679",
+      "author": "shellatarot.6",
+      "title": "#LOXPRATT || ITS FINALLY OUT YALL :: #fyp #dracomalfoy #harrypotter #dracot",
+      "likes": 57365,
+      "ts": 1798457668,
+      "year": 2026,
+      "mm_dd": "12-28",
+      "date_us": "28/12/2026"
+    },
+    {
+      "id": "7724409973924564255",
+      "url": "https://www.tiktok.com/@tanzer/video/7724409973924564255",
+      "author": "tanzer",
+      "title": "NEW INFINITE MONEY GLITCH ON GTA 6! #gta6 #gta6new #gta6leaks #grandtheftau",
+      "likes": 45204,
+      "ts": 1798479346,
+      "year": 2026,
+      "mm_dd": "12-28",
+      "date_us": "28/12/2026"
+    },
+    {
+      "id": "7724484839327501599",
+      "url": "https://www.tiktok.com/@dagoatofallyalll/video/7724484839327501599",
+      "author": "dagoatofallyalll",
+      "title": "#brookemonk #fyp\u30b7\u309aviral  #blowup?  #lunchinmycity  #respect  @Brooke Monk  ",
+      "likes": 26835,
+      "ts": 1798496777,
+      "year": 2026,
+      "mm_dd": "12-28",
+      "date_us": "28/12/2026"
+    },
+    {
+      "id": "7715927961681054994",
+      "url": "https://www.tiktok.com/@mostafa.jan71/video/7715927961681054994",
+      "author": "mostafa.jan71",
+      "title": "#\ud83e\udd0d ",
+      "likes": 24227,
+      "ts": 1796504473,
+      "year": 2026,
+      "mm_dd": "12-05",
+      "date_us": "05/12/2026"
+    },
+    {
+      "id": "7724294533680352525",
+      "url": "https://www.tiktok.com/@desireecase0/video/7724294533680352525",
+      "author": "desireecase0",
+      "title": "World\u2019s Oldest Living Man Discovered in Missouri Woods After 78 Years of Is",
+      "likes": 15291,
+      "ts": 1798452468,
+      "year": 2026,
+      "mm_dd": "12-28",
+      "date_us": "28/12/2026"
+    },
+    {
+      "id": "7720472565940047126",
+      "url": "https://www.tiktok.com/@mr.jhon0168/video/7720472565940047126",
+      "author": "mr.jhon0168",
+      "title": "#wisdom #SelfImprovement #unitedtiktok #unitedstates #strongwoman ",
+      "likes": 3582,
+      "ts": 1797562596,
+      "year": 2026,
+      "mm_dd": "12-17",
+      "date_us": "17/12/2026"
+    },
+    {
+      "id": "7724540286885580046",
+      "url": "https://www.tiktok.com/@aicretor08/video/7724540286885580046",
+      "author": "aicretor08",
+      "title": "\ud83d\udd4b \ud83d\udd4b \ud83d\udd4b \ud83d\udd4b \ud83d\udd4b \u0627\u0644\u0644\u0647 \u0627\u0644\u0644\u0647 \u0627\u0644\u0644\u0647 \ud83e\udd32 \ud83e\udd32 \ud83e\udd32 \ud83e\udd32 \ud83e\udd32Been thinking about visiting Makkah.it,s ",
+      "likes": 10,
+      "ts": 1798509686,
+      "year": 2026,
+      "mm_dd": "12-28",
+      "date_us": "28/12/2026"
+    },
+    {
+      "id": "7715479227251870990",
+      "url": "https://www.tiktok.com/@turbotax/video/7715479227251870990",
+      "author": "turbotax",
+      "title": "Why manifest when you can KNOW! See your estimated refund for yourself with",
+      "likes": 7,
+      "ts": 1796399994,
+      "year": 2026,
+      "mm_dd": "12-04",
+      "date_us": "04/12/2026"
+    }
+  ],
+  "throwback": {
+    "2018": {
+      "id": "7713613867498130721",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author": "jexario",
+      "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+      "likes": 1935261,
+      "ts": 1795965681,
+      "year": 2026,
+      "mm_dd": "11-29",
+      "date_us": "29/11/2026"
+    },
+    "2019": {
+      "id": "7713613867498130721",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author": "jexario",
+      "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+      "likes": 1935261,
+      "ts": 1795965681,
+      "year": 2026,
+      "mm_dd": "11-29",
+      "date_us": "29/11/2026"
+    },
+    "2020": {
+      "id": "7713613867498130721",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author": "jexario",
+      "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+      "likes": 1935261,
+      "ts": 1795965681,
+      "year": 2026,
+      "mm_dd": "11-29",
+      "date_us": "29/11/2026"
+    },
+    "2021": {
+      "id": "7713613867498130721",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author": "jexario",
+      "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+      "likes": 1935261,
+      "ts": 1795965681,
+      "year": 2026,
+      "mm_dd": "11-29",
+      "date_us": "29/11/2026"
+    },
+    "2022": {
+      "id": "7713613867498130721",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author": "jexario",
+      "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+      "likes": 1935261,
+      "ts": 1795965681,
+      "year": 2026,
+      "mm_dd": "11-29",
+      "date_us": "29/11/2026"
+    },
+    "2023": {
+      "id": "7713613867498130721",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author": "jexario",
+      "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+      "likes": 1935261,
+      "ts": 1795965681,
+      "year": 2026,
+      "mm_dd": "11-29",
+      "date_us": "29/11/2026"
+    },
+    "2024": {
+      "id": "7713613867498130721",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author": "jexario",
+      "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+      "likes": 1935261,
+      "ts": 1795965681,
+      "year": 2026,
+      "mm_dd": "11-29",
+      "date_us": "29/11/2026"
+    },
+    "2025": {
+      "id": "7713613867498130721",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author": "jexario",
+      "title": "In this town, everyone's footprints GLOW at night! \ud83d\udc63\ud83d\ude33 Full Tutorial: blockf",
+      "likes": 1935261,
+      "ts": 1795965681,
+      "year": 2026,
+      "mm_dd": "11-29",
+      "date_us": "29/11/2026"
+    }
+  },
+  "total_unicos_validados_br": 38
 }
