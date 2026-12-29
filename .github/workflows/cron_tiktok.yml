@@ -17,9 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install edge-tts reportlab requests beautifulsoup4 yt-dlp
+      - run: pip install edge-tts reportlab requests beautifulsoup4
       - env:
-          SERPER_KEY: ${{ secrets.SERPER_KEY }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python3 coletor_tiktok.py
       - run: |
