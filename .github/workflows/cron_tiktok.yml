@@ -1,0 +1,33 @@
+name: Gerar Pacote TikTok Trends EUA
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 14 * * *'
+    - cron: '10 0 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar dependencias
+        run: pip install yt-dlp edge-tts reportlab requests curl_cffi
+      - name: Executar coletor deterministico
+        env:
+          SERPER_KEY: ${{ secrets.SERPER_KEY }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+        run: python3 coletor_tiktok.py
+      - name: Publicar arquivos prontos no repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add saida/ historico_throwback_usados.json
+          git commit -m "Atualizacao automatica TikTok EUA" || exit 0
+          git push
