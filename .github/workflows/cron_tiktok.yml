@@ -3,8 +3,8 @@ name: Gerar Pacote TikTok Trends EUA
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 13 * * *'
-    - cron: '37 23 * * *'
+    - cron: '37 17 * * *'
+    - cron: '47 0 * * *'
 
 permissions:
   contents: write
