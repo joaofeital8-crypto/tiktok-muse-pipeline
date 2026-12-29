@@ -1,29 +1,31 @@
 name: Gerar Pacote TikTok Trends EUA
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '37 17 * * *'
-    - cron: '47 0 * * *'
 permissions:
   contents: write
 jobs:
-  build:
+  restaurar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          fetch-depth: 0
       - run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install edge-tts reportlab requests beautifulsoup4 yt-dlp
-      - env:
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-        run: python3 coletor_tiktok.py
-      - run: |
+          COMMIT=$(git log --before="2026-12-29 09:30:00 +0000" -n 1 --format="%H" -- coletor_tiktok.py)
+          git checkout $COMMIT -- coletor_tiktok.py
+          python3 -c '
+          s = open("coletor_tiktok.py").read()
+          s = s.replace("\"NOITE\" if (NOW.hour >= 18 or NOW.hour <= 4) else \"TARDE\"", "\"NOITE\"")
+          s = s.replace("\"tiktok trends\")", "\"tiktok trends\", \"steps\", \"starter\", \"competitors\", \"agency\", \"erp\", \"sourdough\", \"viral idea\", \"marketing agent\")")
+          s = s.replace("dt.year <= y + 1", "dt.year == y")
+          s = s.replace("for _ in range(12500):", "for _ in range(16500):")
+          s = s.replace("def cascata_br(pool, fn):", "def cascata_br(pool, fn, min_likes=0):")
+          s = s.replace("if vid.isdigit()", "if likes >= min_likes and vid.isdigit()")
+          s = s.replace("cascata_br(pool, lambda dt: dt >= LIM24) or cascata_br(pool, lambda dt: True)", "cascata_br(pool, lambda dt: dt >= LIM24, 1000) or cascata_br(pool, lambda dt: True, 50000)")
+          s = s.replace("cascata_br(ptb, lambda dt, y=a: dt.year == y)", "cascata_br(ptb, lambda dt, y=a: dt.year == y and dt.month == NOW.month, 100000) or cascata_br(ptb, lambda dt, y=a: dt.year == y, 50000) or cascata_br(ptb, lambda dt, y=a: dt.year == y, 10000)")
+          open("coletor_tiktok.py", "w").write(s)
+          '
+          python3 -m py_compile coletor_tiktok.py
           git config user.name "github-actions[bot]"
-          git config user.email "actions@github.local"
-          git add saida/
-          git diff --staged --quiet || git commit -m "Atualizacao TikTok EUA"
-          git push
-
+          git config user.email "github-actions[bot]@https://github.com"
+          git add coletor_tiktok.py && git commit -m "Coletor 100% blindado" && git push
